@@ -4,11 +4,11 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R02 awaits developer review.** The [assessment](#r02-assessment-checklist) covers the stable release and its tests. The upstream checkout and all test workspaces stayed outside this repository.
+**R02 awaits developer review.** The [dependency investigation](#dependency-investigation) changes the recommendation. Use the upstream workflow step as a dependency and keep one task list for the feature. No upstream code has been imported.
 
-On the unmodified release, lint and type checks passed. One release test failed and 269 tests passed. A separate experiment showed that a workflow can report success while a central convergence task remains open.
+The latest upstream development revision passed all 292 tests. Isolated trials on Spec Kit 1.4.8 and 1.5.1 verified both consumers without splitting the central task list. Independent agent execution of the full convergence cycle remains unverified.
 
-Next, review the [proposed changes](#proposed-changes) with the developer. Record the decision here before starting R03. No upstream code has been imported.
+Next, review the [proposed R03 scope](#proposed-r03-scope) with the developer. Decide whether to use the step without installing the central upstream commands. Record the decision before starting R03.
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R00 | Requirements | None | Done | The [requirements](docs/requirements.md) cover the reference workflow, constraints, and open decisions. |
 | R01 | Development workflow | R00 | Done | A fresh session can find the rules, current state, and next action in this checkout. |
 | R02 | Upstream assessment | R01 | Awaiting review | The developer has reviewed the proposed changes against a pinned release and its tests. |
-| R03 | Import and rename | R02 | Planned | The renamed extension installs, passes inherited tests, and reproduces the upstream example. The README credits upstream and explains reuse. |
+| R03 | Establish the integration baseline | R02 | Planned | The reviewed installation works in a clean workspace, passes the agreed tests, and reproduces the upstream example. The README credits upstream and explains reuse. |
 | R04 | Test workspace | R03 | Planned | A disposable central repository, library, frontend, and backend reproduce a local library change in both consumers. |
 
 ### Develop a feature across repositories
@@ -60,13 +60,14 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Trace task distribution, agent dispatch, verification, and recovery.
 - [x] Identify the upstream test commands, fixtures, and examples to reuse.
 - [x] Compare the workflow with the [open decisions](docs/requirements.md#open-decisions). Identify what can stay unchanged and what needs evidence from an experiment.
+- [x] Test whether a separate extension can use the latest upstream workflows and step without a fork.
 - [ ] Review the proposed changes with the developer and update the roadmap.
 
-### Baseline
+### Stable release baseline
 
-Use Joao Victor's [`speckit-multirepo` v1.2.0](https://github.com/joaopaschuino/speckit-multirepo/releases/tag/v1.2.0), commit `1d4fe1be9e0fc556a8ea25add5985589116fa4fc`. The [manifest](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/extension.yml#L13-L53) requires Spec Kit 1.1.0 or later. The [development dependencies](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/pyproject.toml#L5-L18) pin `specify-cli` 1.4.8. The tests below used that version with Python 3.12.3.
+The first assessment used Joao Victor's [`speckit-multirepo` v1.2.0](https://github.com/joaopaschuino/speckit-multirepo/releases/tag/v1.2.0), commit `1d4fe1be9e0fc556a8ea25add5985589116fa4fc`. The [manifest](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/extension.yml#L13-L53) requires Spec Kit 1.1.0 or later. The [development dependencies](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/pyproject.toml#L5-L18) pin `specify-cli` 1.4.8. The tests below used that version with Python 3.12.3.
 
-The stable release uses headless command-line agents. Upstream's [v1.3.0-beta.6 workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/72482b567db0bb0e6b6651ef13d4df78a397a902/workflow/multirepo/workflow.yml#L21-L32) also lets a caller dispatch agents and request checks by wave. Revisit that example in R08 if the stable workflow cannot coordinate iterations. The beta was not tested.
+The stable release uses headless command-line agents. Upstream's [v1.3.0-beta.6 workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/72482b567db0bb0e6b6651ef13d4df78a397a902/workflow/multirepo/workflow.yml#L21-L32) also lets a caller dispatch agents and request checks by wave.
 
 ### How the release works
 
@@ -80,9 +81,9 @@ The stable release uses headless command-line agents. Upstream's [v1.3.0-beta.6 
 
 Run [`scripts/dev/check.sh all -q -rs`](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/scripts/dev/check.sh#L23-L54) with upstream tags available. A shallow clone missed the [v0.8.0 upgrade fixture](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_install_sh.py#L153-L162) and a release tag. Fetching the tags resolved those issues.
 
-The remaining failure was [the release preparation test](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_release_script.py#L16-L43). It copies the released changelog, whose [unreleased section](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/CHANGELOG.md#L8-L10) is empty. The [release script](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/scripts/dev/release.py#L102-L110) rejects empty notes. In a separate clone, adding one test note under `Unreleased` made all 270 tests pass. Give the positive test its own sample note in R03. Keep the empty input test.
+The remaining failure was [the release preparation test](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_release_script.py#L16-L43). It copies the released changelog, whose [unreleased section](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/CHANGELOG.md#L8-L10) is empty. The [release script](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/scripts/dev/release.py#L102-L110) rejects empty notes. In a separate clone, adding one test note under `Unreleased` made all 270 tests pass.
 
-Use [`scripts/dev/check.sh sandbox list`](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/scripts/dev/sandbox.py#L60-L109) to find scenarios. The [end-to-end tests](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_e2e_workflow.py#L26-L110) use the real CLI and a [fake agent](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/fixtures/fake-agent.sh). The [sandbox tests](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_sandbox.py#L26-L42) compare results with saved JSON. These tests exercise dispatch and recovery. No real agent interpreted the prompts during R02.
+Use [`scripts/dev/check.sh sandbox list`](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/scripts/dev/sandbox.py#L60-L109) to find scenarios. The [end-to-end tests](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_e2e_workflow.py#L26-L110) use the real CLI and a [fake agent](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/fixtures/fake-agent.sh). The [sandbox tests](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/tests/test_sandbox.py#L26-L42) compare results with saved JSON. These tests exercise dispatch and recovery. The stable release tests used no real agent.
 
 ### Experiment with a second iteration
 
@@ -96,12 +97,43 @@ Use [`scripts/dev/check.sh sandbox list`](https://github.com/joaopaschuino/speck
 
 All three runs completed. The root task stayed open. A passing member report cannot establish feature convergence.
 
-Spec Kit 1.4.8 has an [`after_converge` hook](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/converge.md#L244-L268). In R10, test whether the existing [repeat split instructions](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/commands/speckit.multirepo.tasks.md#L109-L110) preserve prior tasks and checks when the hook runs. Also check for duplicate task IDs. Convergence reads the root file to choose the next ID.
+### Dependency investigation
 
-### Proposed changes
+The second assessment used [`develop` at `edb9ade`](https://github.com/joaopaschuino/speckit-multirepo/commit/edb9ade579dbe9c79585122aedbd9b617be4106c). Pin `edb9ade579dbe9c79585122aedbd9b617be4106c` for the next trial. Its only difference from `v1.3.0-beta.6` is the version in `extension.yml`.
 
-- **R03 and R04.** Preserve the runtime behavior, installer roles, directory structure, locked tools, and test fixtures. Rename the extension and credit upstream under its [MIT license](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/LICENSE). Exclude the [legacy migration](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/install.sh#L188-L195) that removes another extension's files. Replace its upgrade cases with checks that existing installations survive. Keep publishing disabled.
-- **R05 and R06.** Extend [readiness checks](https://github.com/joaopaschuino/speckit-multirepo/blob/1d4fe1be9e0fc556a8ea25add5985589116fa4fc/step/multirepo_implement/__init__.py#L625-L695) with Git checks before branch changes. Check each physical checkout once, even when a verification member shares its path.
-- **R07 through R10.** First test repeated runs with the existing step. Reconcile central findings with member tasks before dispatch. Test whether a real agent can preserve task IDs, reopen library work, refresh both consumers, and repeat browser validation. Check for unresolved central work before release.
+Both revisions passed lint and type checks. With the locked CLI, `scripts/dev/check.sh all -q -rs` passed all 292 tests on `develop`. On the beta tag, 286 passed and six release tests failed. Those tests expect a stable version. All nine [external dispatch cases](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/tests/test_e2e_workflow.py#L468-L716) passed.
+
+The following trials used disposable workspaces, a minimal companion extension, and the real CLI on both 1.4.8 and 1.5.1. The fixture used a local JSON contract and two Python clients. It did not exercise a package manager or browser.
+
+#### Installation and hooks
+
+Both command packs installed together. A separately named workflow used the unchanged [`multirepo-implement` step](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L354-L375). The companion registered `after_tasks` and `after_converge` hooks. Reinstallation changed the order of entries in the configuration file. The [hook executor](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/src/specify_cli/extensions/__init__.py#L6273-L6288) sorts by priority, but the [agent prompt](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/tasks.md#L96-L120) reads the file directly.
+
+Disabling the upstream split hook preserved verification. Reinstalling upstream enabled the hook again. The second installation used [upstream's separate step and workflow commands](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/install.sh#L161-L169) without the central command pack. In that setup, bootstrap in dry-run mode, readiness checks, and verification all worked. This choice omits upstream's central chat commands, including workspace discovery and automatic task splitting. It also leaves the central agent responsible for applying shared instructions.
+
+#### Iterations and convergence
+
+1. With two phases in one member file, the [step](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/__init__.py#L1128-L1157) reported `incomplete` after phase one. Limiting verification to the first wave did not limit the tasks within a member.
+2. A companion workflow selected only `repos: [contract-check]` using upstream's [verification-only member](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L481-L502). It passed with future work open. It failed on a wrong field type, then failed on a stale client copy. After both clients received the fix, the contract check passed. Full verification passed after all member tasks closed.
+3. With the split enabled, a simulated convergence task in the root file triggered no dispatch. Moving the task to the frontend file triggered only the frontend fake agent. That manual move left prior checkboxes and checks intact. Automatic reconciliation remains unproven.
+4. With one central task list and only verification commands in the member files, the upstream workflow checked all members. The central list stayed byte-for-byte identical. This also worked in plain member directories without Spec Kit. These checks do not dispatch workers or establish that central tasks are complete.
+
+The [core convergence prompt](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/converge.md#L60-L82) expects a complete root task list after core implementation. In a guided exercise, the investigating agent followed the installed prompts and scripts with one list. After five tasks, the agent introduced a regression and compared both clients with the specification. A valid sample passed the contract check, but the backend accepted a numeric label. The agent appended `T006`, corrected the backend, and verified that both clients rejected numbers. A second review left the task file unchanged.
+
+This was a scripted walkthrough. The investigating agent knew the injected fault and controlled the task edits. The trial does not establish that a fresh agent will detect the fault, invoke the [post-convergence hook](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/converge.md#L244-L277), or stop between iterations without help.
+
+#### Upgrades
+
+Both CLIs installed the companion without upstream, even when the test manifest requested `multirepo>=99.0.0` under `requires.extensions`. Updating only the extension left the stable step in place. The stable and development revisions both report extension version `1.2.0` and step version `1.0.1`. A version string alone cannot establish compatibility.
+
+Pin the source commit because [upstream deletes older beta tags](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/.github/workflows/prerelease.yml#L72-L82). Update the step and workflows together. Before changing the pin, review upstream changes and repeat the clean install, upgrade, iteration, and convergence checks. Prefer an upstream fix over maintaining a local patch.
+
+### Proposed R03 scope
+
+Test a companion extension before considering a fork. Keep the upstream source outside this repository. Credit upstream and follow its test conventions. Preserve the central checklist for standard Spec Kit commands. Use the upstream step for readiness and verification. A verification-only setup cannot run upstream workers on the central checklist. Test that trade-off before committing to this design.
+
+- **R03 and R04.** Turn the disposable installation and verification trials into repeatable tests. Detect a missing or stale step before dispatch. Check for an existing split hook and report the conflict without changing the team's configuration.
+- **R05 and R06.** Add Git checks before branch changes. Check each physical checkout once, even when a verification member shares its path.
+- **R07 through R10.** Test the unified checklist with an independent agent. Verify that it updates both consumers, catches a concealed fault, and repeats browser validation. Check central tasks before release. If full upstream dispatch is required, first test how to limit each worker to the current iteration.
 - **R11 through R13.** Keep approval rules and publication commands in project instructions. Test the required merge order and registry checks separately from member verification. Resolve whether handoff needs draft pull requests before convergence.
 - **R14.** Test transfer between clones without force pushes. Compare temporary branches and exported stashes against the team's Git versions. Verify revision recovery without central commit hashes, interrupted pickup, and two competing claims. No transfer or ownership mechanism has been selected.
