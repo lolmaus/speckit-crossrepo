@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R02 awaits developer review.** The [worker trials](#worker-dispatch-in-short-iterations) support keeping upstream dispatch. Keep the full feature checklist in the central repository. Give each worker only the tasks due in the current iteration and its completed tasks. No upstream code has been imported.
+**R02 awaits developer review.** The [disposable companion](#disposable-companion) kept upstream dispatch and updated the central checklist after verification. The prototype stayed outside this checkout.
 
-The pinned upstream revision passed all 292 tests. The trials used fake CLI workers on Spec Kit 1.4.8 and 1.5.1 and real host subagents on 1.4.8. The coordinator still had to assign work, refresh local dependencies, and update the central checklist.
+Two automated tests passed on both Spec Kit 1.4.8 and 1.5.1. Four real workers completed the first increment on 1.4.8. The coordinator diagnosed the failed checks and added a library task. The companion assigned the work and refreshed both local packages.
 
 Next, review the [proposed R03 scope](#proposed-r03-scope) with the developer. Decide whether to replace the central split and orchestration commands while retaining the upstream workflows and member installation. Record the decision before starting R03.
 
@@ -62,6 +62,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Compare the workflow with the [open decisions](docs/requirements.md#open-decisions). Identify what can stay unchanged and what needs evidence from an experiment.
 - [x] Test whether a separate extension can use the latest upstream workflows and step without a fork.
 - [x] Test whether upstream workers can revisit the library after consumer checks fail and leave future tasks open.
+- [x] Exercise a disposable companion with local package installs and automatic checklist updates.
 - [ ] Review the proposed changes with the developer and update the roadmap.
 
 ### Stable release baseline
@@ -140,6 +141,20 @@ On Spec Kit 1.4.8, the coordinator used upstream's [external dispatch procedure]
 
 No human intervened. The coordinator knew the fault and controlled the task files, dispatch, and local copies. The trial used separate directories without Git history. It did not test automatic coordination, package installation, browser checks, or convergence.
 
+#### Disposable companion
+
+The trial installed a central `speckit.crossrepo.iterate` command, the upstream step, and the upstream workflows without the central split hook. Each member used the upstream installation. A copy of the implementation workflow exposed `repos` and set `max_concurrency` to two. The step stayed unchanged.
+
+The companion read numbered increments and member tags from a prepared checklist. It used the readiness workflow to select the next dependency wave. A project script ran `pnpm pack`, installed the tarball offline in both consumers, and compared each installed module with the library source.
+
+On Spec Kit 1.4.8, the host launched a library worker and then two consumer workers in parallel. Both consumers checked off their tasks but reported that a blank name produced an empty label. Their tests expected `Guest`. The companion kept both root tasks open after verification failed.
+
+The coordinator added a corrective task to the root checklist. A fresh library worker fixed the defect. The companion reinstalled the package at the same version. Both consumers passed the upstream precheck without another worker launch. After all three members passed verification, the companion closed the consumer tasks and left the next increment untouched.
+
+The automated tests also withheld the backend refresh, held a member, omitted verification commands, and left a task unchecked. Each case blocked completion. Repeating the completed increment dispatched no workers.
+
+No human intervened. The coordinator knew the fixture and followed the installed command. The experiment did not test a fresh coordinator, task generation, browser validation, or convergence. The fixture's checklist format and two waves remain trial assumptions.
+
 #### Upgrades
 
 Both CLIs installed the companion without upstream, even when the test manifest requested `multirepo>=99.0.0` under `requires.extensions`. Updating only the extension left the stable step in place. The stable and development revisions both report extension version `1.2.0` and step version `1.0.1`. A version string alone cannot establish compatibility.
@@ -150,7 +165,7 @@ Pin the source commit because [upstream deletes older beta tags](https://github.
 
 Test a companion extension with the upstream step and workflows in the central repository and the upstream worker command in each member. Keep upstream source outside this repository. Credit upstream and follow its test conventions.
 
-The proposed change to [upstream task distribution](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md#L91-L110) preserves the full root checklist for Spec Kit. Append only current assignments to member files. Preserve task IDs, completed work, and verification commands. The coordinator must check the expected members and verification results before marking root tasks complete. Automatic reconciliation remains an open design question.
+The proposed change to [upstream task distribution](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md#L91-L110) preserves the full root checklist for Spec Kit. Append only current assignments to member files. Preserve task IDs, completed work, and verification commands. Check the expected members and verification results before marking root tasks complete. Test reconciliation with tasks generated by Spec Kit.
 
 - **R03 and R04.** Turn the installation, dispatch, and verification trials into repeatable tests. Detect a missing or stale step before dispatch. Check for an existing split hook and report the conflict without changing the team's configuration.
 - **R05 and R06.** Add Git checks before branch changes. Check each physical checkout once, even when a verification member shares its path.
