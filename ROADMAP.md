@@ -4,11 +4,11 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R02 awaits developer review.** The [dependency investigation](#dependency-investigation) changes the recommendation. Use the upstream workflow step as a dependency and keep one task list for the feature. No upstream code has been imported.
+**R02 awaits developer review.** The [worker trials](#worker-dispatch-in-short-iterations) support keeping upstream dispatch. Keep the full feature checklist in the central repository. Give each worker only the tasks due in the current iteration and its completed tasks. No upstream code has been imported.
 
-The latest upstream development revision passed all 292 tests. Isolated trials on Spec Kit 1.4.8 and 1.5.1 verified both consumers without splitting the central task list. Independent agent execution of the full convergence cycle remains unverified.
+The pinned upstream revision passed all 292 tests. The trials used fake CLI workers on Spec Kit 1.4.8 and 1.5.1 and real host subagents on 1.4.8. The coordinator still had to assign work, refresh local dependencies, and update the central checklist.
 
-Next, review the [proposed R03 scope](#proposed-r03-scope) with the developer. Decide whether to use the step without installing the central upstream commands. Record the decision before starting R03.
+Next, review the [proposed R03 scope](#proposed-r03-scope) with the developer. Decide whether to replace the central split and orchestration commands while retaining the upstream workflows and member installation. Record the decision before starting R03.
 
 ## Milestones
 
@@ -61,6 +61,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Identify the upstream test commands, fixtures, and examples to reuse.
 - [x] Compare the workflow with the [open decisions](docs/requirements.md#open-decisions). Identify what can stay unchanged and what needs evidence from an experiment.
 - [x] Test whether a separate extension can use the latest upstream workflows and step without a fork.
+- [x] Test whether upstream workers can revisit the library after consumer checks fail and leave future tasks open.
 - [ ] Review the proposed changes with the developer and update the roadmap.
 
 ### Stable release baseline
@@ -122,6 +123,23 @@ The [core convergence prompt](https://github.com/github/spec-kit/blob/4ffb98d96e
 
 This was a scripted walkthrough. The investigating agent knew the injected fault and controlled the task edits. The trial does not establish that a fresh agent will detect the fault, invoke the [post-convergence hook](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/converge.md#L244-L277), or stop between iterations without help.
 
+#### Worker dispatch in short iterations
+
+The [worker prompt](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.implement.md#L65-L119) gives each worker the shared specification, plan, applicable rules, and one member task file. It directs the worker to execute every phase in that file. The [step settings](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/settings.py#L99-L117) let the caller select repositories. They provide no task ID or task phase filter.
+
+On both CLI versions, a fake worker checked off a future task when its file included the next phase. Later trials kept future tasks in the root checklist. A test workflow passed `repos` and `max_concurrency: 2` to the unchanged step. The step launched both consumer CLIs in one wave. A separate run selected only the library for a correction. Refreshing only the frontend left the backend check failing. Refreshing both let the full workflow pass.
+
+The stock workflow also worked with [`ready: false`](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/__init__.py#L686-L713) in both consumer files. The run succeeded with only the library verified. A successful run can omit required members.
+
+On Spec Kit 1.4.8, the coordinator used upstream's [external dispatch procedure](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md#L88-L119). Upstream prepared the rules, determined which members to skip, and ran the checks. The host launched four subagents with separate contexts. Each used the installed upstream worker instructions in its member directory. The trial kept the full root checklist and omitted upstream's status table.
+
+1. The library worker wrote a label with the requested spaces. Its type check passed.
+2. The coordinator copied the local JSON file to both consumers and launched their workers in parallel. Both implemented their tasks and checked them off. Both reported that the label failed the whitespace check. Upstream confirmed both failures. The coordinator left both root tasks open.
+3. The coordinator held both consumers and appended a correction to the library file. A fresh library worker removed the spaces and preserved the earlier checkbox.
+4. The coordinator refreshed both copies and lifted the holds. Upstream [rechecked completed work](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/__init__.py#L1062-L1082) and skipped both consumer launches. All three checks passed. The coordinator updated the root checklist. The next increment stayed open.
+
+No human intervened. The coordinator knew the fault and controlled the task files, dispatch, and local copies. The trial used separate directories without Git history. It did not test automatic coordination, package installation, browser checks, or convergence.
+
 #### Upgrades
 
 Both CLIs installed the companion without upstream, even when the test manifest requested `multirepo>=99.0.0` under `requires.extensions`. Updating only the extension left the stable step in place. The stable and development revisions both report extension version `1.2.0` and step version `1.0.1`. A version string alone cannot establish compatibility.
@@ -130,10 +148,12 @@ Pin the source commit because [upstream deletes older beta tags](https://github.
 
 ### Proposed R03 scope
 
-Test a companion extension before considering a fork. Keep the upstream source outside this repository. Credit upstream and follow its test conventions. Preserve the central checklist for standard Spec Kit commands. Use the upstream step for readiness and verification. A verification-only setup cannot run upstream workers on the central checklist. Test that trade-off before committing to this design.
+Test a companion extension with the upstream step and workflows in the central repository and the upstream worker command in each member. Keep upstream source outside this repository. Credit upstream and follow its test conventions.
 
-- **R03 and R04.** Turn the disposable installation and verification trials into repeatable tests. Detect a missing or stale step before dispatch. Check for an existing split hook and report the conflict without changing the team's configuration.
+The proposed change to [upstream task distribution](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md#L91-L110) preserves the full root checklist for Spec Kit. Append only current assignments to member files. Preserve task IDs, completed work, and verification commands. The coordinator must check the expected members and verification results before marking root tasks complete. Automatic reconciliation remains an open design question.
+
+- **R03 and R04.** Turn the installation, dispatch, and verification trials into repeatable tests. Detect a missing or stale step before dispatch. Check for an existing split hook and report the conflict without changing the team's configuration.
 - **R05 and R06.** Add Git checks before branch changes. Check each physical checkout once, even when a verification member shares its path.
-- **R07 through R10.** Test the unified checklist with an independent agent. Verify that it updates both consumers, catches a concealed fault, and repeats browser validation. Check central tasks before release. If full upstream dispatch is required, first test how to limit each worker to the current iteration.
+- **R07 through R10.** Test whether an independent coordinator assigns work by iteration, catches a concealed fault, and routes the correction to the library. Verify both local installs and repeat browser validation. Check that convergence findings reach workers and that open central tasks block release.
 - **R11 through R13.** Keep approval rules and publication commands in project instructions. Test the required merge order and registry checks separately from member verification. Resolve whether handoff needs draft pull requests before convergence.
 - **R14.** Test transfer between clones without force pushes. Compare temporary branches and exported stashes against the team's Git versions. Verify revision recovery without central commit hashes, interrupted pickup, and two competing claims. No transfer or ownership mechanism has been selected.
