@@ -12,6 +12,7 @@ def test_central_install_and_repair(tmp_path):
     config = project / ".specify"
     ext = config / "extensions/crossrepo"
     assert (project / ".claude/skills/speckit-crossrepo-check/SKILL.md").is_file()
+    assert (project / ".claude/skills/speckit-crossrepo-prepare/SKILL.md").is_file()
     assert not (config / "extensions/multirepo").exists()
     assert not any(
         (ext / name).exists()
@@ -32,6 +33,8 @@ def test_central_install_and_repair(tmp_path):
     step = config / "workflows/steps/multirepo-implement"
     (step / "tasks.py").write_text("# stale code with the same version\n")
     assert "tasks.py" in run(project, "python3", CHECK, ok=False)
+    prepare = ext / "scripts/python/prepare.py"
+    assert "tasks.py" in run(project, "python3", prepare, ok=False)
     (step / "tasks.py").unlink()
     assert "tasks.py" in run(project, "python3", CHECK, ok=False)
     flow = config / "workflows/multirepo/workflow.yml"

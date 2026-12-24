@@ -3,7 +3,7 @@ extension:
   id: crossrepo
   name: Crossrepo
   version: "0.1.0"
-  description: Check the upstream workflows in a central Spec Kit repository.
+  description: Check upstream workflows and Git branches across a Spec Kit workspace.
   author: Andrey Mikhaylov
   repository: https://github.com/lolmaus/speckit-crossrepo
   license: MIT
@@ -16,3 +16,6 @@ provides:
     - name: speckit.crossrepo.check
       file: commands/speckit.crossrepo.check.md
       description: Check the installed dependencies and report workspace readiness.
+    - name: speckit.crossrepo.prepare
+      file: commands/speckit.crossrepo.prepare.md
+      description: Check the central and member repositories before switching branches.

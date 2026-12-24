@@ -8,8 +8,10 @@
 !/commands/
 /commands/*
 !/commands/speckit.crossrepo.check.md
+!/commands/speckit.crossrepo.prepare.md
 !/scripts/
 /scripts/*
 !/scripts/python/
 /scripts/python/*
 !/scripts/python/check.py
+!/scripts/python/prepare.py

@@ -60,6 +60,15 @@ def check_install(files: dict[str, str]):
             raise ValueError(f"Unregistered workflow: {name}")
 
 
+def check_central() -> str:
+    check_hooks()
+    lock = json.loads((ROOT / "upstream.json").read_text())
+    check_command("crossrepo", "speckit.crossrepo.check")
+    check_command("crossrepo", "speckit.crossrepo.prepare")
+    check_install(lock["files"])
+    return lock["commit"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before-install", choices=("central", "member"))
@@ -68,15 +77,12 @@ def main():
     if args.member:
         check_command("multirepo", "speckit.multirepo.implement")
         return
-    lock = json.loads((ROOT / "upstream.json").read_text())
-    if args.before_install != "member":
-        check_hooks()
     if args.before_install:
-        print(lock["commit"])
+        if args.before_install == "central":
+            check_hooks()
+        print(json.loads((ROOT / "upstream.json").read_text())["commit"])
         return
-    check_command("crossrepo", "speckit.crossrepo.check")
-    check_install(lock["files"])
-    print(f"Crossrepo dependencies match speckit-multirepo {lock['commit']}.")
+    print(f"Crossrepo dependencies match speckit-multirepo {check_central()}.")
 
 
 if __name__ == "__main__":

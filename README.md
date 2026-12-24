@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. The first command, `speckit.crossrepo.check`, reports workspace readiness. The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Git preparation, delivery, and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace) and [Git branches](#check-git-before-starting-a-feature). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Branch setup, delivery, and handoff remain planned.
 
 ## Install the development version
 
@@ -63,6 +63,25 @@ python3 .specify/extensions/crossrepo/scripts/python/check.py &&
 Read `step_results.check.output` in `.specify/workflows/runs/<run_id>/state.json`. A completed run can report missing members. With both example projects ready, the library appears in the first wave and the client in the second. The check dispatches no workers.
 
 The checker compares installed workflow files with the pinned checksums and checks registration. Direct calls to upstream workflows bypass the Crossrepo checker. To repair an installation, review any local edits first. Rerunning the installer replaces the managed components.
+
+## Check Git before starting a feature
+
+In the central repository, invoke `speckit-crossrepo-prepare` in your agent. To get the JSON report directly, run the command below.
+
+```bash
+python3 .specify/extensions/crossrepo/scripts/python/prepare.py
+```
+
+Crossrepo checks the central repository and every member in `.specify/workspace.yml`. Members that share a checkout appear together. If a member declares a clone URL, its path must be the root of a checkout.
+
+Each current branch must track a remote branch. Crossrepo contacts the remote and can download Git objects to compare histories. It leaves branches, remote-tracking refs, the index, and working files unchanged.
+
+Read `repositories` even if the command exits with an error.
+
+- If `can_prepare` is false, review each checkout's `issues` and `changes` with the developer. Resolve the issues and repeat the check. The command stops on missing checkouts, local work, unpushed commits, divergence, or an upstream it cannot verify.
+- If `can_prepare` is true, check the `behind` counts. A clean branch that only trails its upstream can advance by fast-forward. The command leaves that update for branch setup.
+
+The check covers only the current branches. It does not verify the feature's base branches or create new branches.
 
 ## Run the local package sandbox
 

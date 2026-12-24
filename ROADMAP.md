@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R04 is done.** The [local package sandbox](README.md#run-the-local-package-sandbox) reproduces the library correction in four disposable repositories. Both clients use the corrected build. [The R04 checks](#r04-test-workspace) passed on Spec Kit 1.4.8 and 1.5.1.
+**R05 is done.** The [Git check](README.md#check-git-before-starting-a-feature) reports local work and compares each current branch with its remote. [The R05 checks](#r05-workspace-preparation) passed on Spec Kit 1.4.8 and 1.5.1.
 
-Next, start R05 with failing tests for missing repositories, local changes, unpushed commits, and divergence. Reuse the [workspace setup](scripts/dev/workspace.py) with local test remotes. Check every repository before changing any branch.
+Next, start R06 with a feature branch name that already exists in the last member's remote. Verify that no repository creates the branch. Cover stale and diverged base branches before adding branch changes. Keep base branch names in project settings.
 
 ## Milestones
 
@@ -28,7 +28,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
-| R05 | Workspace preparation | R04 | Planned | Checks identify missing repositories, local work, unpushed commits, and divergence before switching branches. |
+| R05 | Workspace preparation | R04 | Done | Checks identify missing repositories, local work, unpushed commits, and divergence before switching branches. |
 | R06 | Feature branches | R05 | Planned | All repositories start on the intended branches from current bases. A name collision stops setup before branch creation. |
 | R07 | Change impact and planning | R04 | Planned | The plan accounts for the contract, backend, gateway, frontend, and mocks. Each agent receives the applicable rules. |
 | R08 | Iterative implementation | R06, R07 | Planned | A failing consumer test can send the agent back to the library. Independent tasks can run in parallel. Recovery preserves completed work and approvals. |
@@ -50,6 +50,22 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R05 workspace preparation
+
+- [x] Check the central repository and every member. Group members by checkout and identify missing clones inside a parent repository.
+- [x] Report staged, unstaged, and untracked files alongside unpushed commits and divergence. Stop if Git cannot verify a branch.
+- [x] Test against local remotes that advance independently. Verify that the check preserves refs and pending changes.
+
+The [prepare command](commands/speckit.crossrepo.prepare.md) runs separately because the upstream readiness workflow writes a run record in the central checkout. The [Git check](scripts/python/prepare.py) verifies the installed dependency before loading upstream's workspace parser. It follows the [upstream checkout lookup](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/bootstrap.py#L269-L293) and the remote lookup in Spec Kit 1.4.8's `create_new_feature_branch.py`.
+
+The check queries each current branch's configured remote. It can fetch objects without moving refs. A clean branch that only trails its upstream passes because branch setup can fast-forward it. R06 still needs to check the designated bases and feature branch names before making changes.
+
+The [Git tests](tests/test_prepare.py) first failed without the command. A separate test then exposed a false success for an empty member directory inside the central checkout. A path with a clone URL now requires its own checkout. Members without a URL can still share a repository or use its subdirectories.
+
+`scripts/dev/check.sh all -q` passed lint, type checks, and all 12 tests. The same 12 tests passed with the 1.5.1 CLI. Both runs used the pinned upstream commit and local Git remotes.
+
+This Codex session followed the installed instructions in the disposable workspace. The report listed central edits, an untracked file and an unpushed library commit, a diverged frontend, and a missing backend. The session stopped without repairs or worker dispatch. No person intervened. The trial did not exercise authentication with a hosted remote.
 
 ## R04 test workspace
 
