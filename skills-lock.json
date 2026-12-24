@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "technical-writing": {
+      "commit": "502a7dfc2507d4a248ba469df2ca010df6740f80",
+      "computedHash": "5ce6af15e4fa27a0f0b15ba4e06e5f8ccc7b0329cafa18fa04ff249fe38767ae",
+      "skillPath": "skills/technical-writing/SKILL.md",
+      "source": "garyj/dotagents",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "502a7dfc2507d4a248ba469df2ca010df6740f80",
+      "computedHash": "0ee4c2c4924d2ffae8d53aeb5e2572920a20358fe80ee8c0f11e0a1367450bf0",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "garyj/dotagents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

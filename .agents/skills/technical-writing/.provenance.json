@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/cursor/plugins",
+  "path": "pstack/skills/technical-writing",
+  "commit": "aaeb0ea3a0584995aa8f55ce44c6c5259414b896",
+  "vetted": [
+    "2026-11-11 no upstream change, patch 001 re-added on purpose: model-invocable again, since as a hidden skill it loaded in 17 of 25 PR sessions, verdict OK",
+    "2026-11-20 diff vs aaeb0ea read in full, compressed to bare rules: worked example, Diátaxis compass and most examples removed, no new instructions, patch 001 applies, verdict OK"
+  ]
+}
