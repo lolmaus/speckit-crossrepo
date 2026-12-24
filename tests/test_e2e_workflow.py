@@ -1,6 +1,6 @@
 """Reproduce the upstream happy sandbox through the companion installation."""
 
-from conftest import calls, workflow, workspace
+from scripts.dev.workspace import calls, workflow, workspace
 
 
 def test_happy(tmp_path):

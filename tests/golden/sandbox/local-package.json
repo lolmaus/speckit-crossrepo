@@ -1,0 +1,75 @@
+{
+  "scenario": "local-package",
+  "preview": [
+    [
+      "lib"
+    ]
+  ],
+  "library": {
+    "lib": "verified"
+  },
+  "consumers": {
+    "waves": [
+      [
+        "back",
+        "front"
+      ]
+    ],
+    "verification": {
+      "front": "failed",
+      "back": "failed"
+    },
+    "checked_by_workers": [
+      "front",
+      "back"
+    ],
+    "open_central_tasks": [
+      "T002",
+      "T003",
+      "T004"
+    ]
+  },
+  "repair": {
+    "lib": "verified"
+  },
+  "partial_refresh": {
+    "stale": [
+      "back"
+    ],
+    "verification": {
+      "lib": "verified",
+      "front": "verified",
+      "back": "failed"
+    }
+  },
+  "precheck": {
+    "verification": {
+      "front": "verified",
+      "back": "verified"
+    },
+    "workers": {
+      "front": "skipped",
+      "back": "skipped"
+    }
+  },
+  "complete": {
+    "lib": "verified",
+    "front": "verified",
+    "back": "verified"
+  },
+  "agent_calls": [
+    "lib",
+    "back",
+    "front",
+    "lib"
+  ],
+  "completed_tasks": [
+    "T001",
+    "T002",
+    "T003",
+    "T005"
+  ],
+  "open_tasks": [
+    "T004"
+  ]
+}

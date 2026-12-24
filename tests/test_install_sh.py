@@ -2,7 +2,7 @@ import json
 
 import yaml
 
-from conftest import CHECK, init, install, run
+from scripts.dev.workspace import CHECK, init, install, run
 
 
 def test_central_install_and_repair(tmp_path):

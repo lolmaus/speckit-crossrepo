@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. The first command, `speckit.crossrepo.check`, reports workspace readiness. Incremental coordination and local package updates run only in tests. Git preparation, delivery, and handoff remain planned.
+**Development status.** Use disposable projects. The first command, `speckit.crossrepo.check`, reports workspace readiness. The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Git preparation, delivery, and handoff remain planned.
 
 ## Install the development version
 
@@ -64,6 +64,26 @@ Read `step_results.check.output` in `.specify/workflows/runs/<run_id>/state.json
 
 The checker compares installed workflow files with the pinned checksums and checks registration. Direct calls to upstream workflows bypass the Crossrepo checker. To repair an installation, review any local edits first. Rerunning the installer replaces the managed components.
 
+## Run the local package sandbox
+
+From the Crossrepo checkout, run the following command with Node.js and pnpm on your path.
+
+```bash
+scripts/dev/check.sh sandbox run local-package
+```
+
+The command prints the workspace path and leaves four Git repositories there for inspection. To choose the location, append `--out` and a new absolute directory path outside this checkout.
+
+The sandbox uses the real Spec Kit CLI, fake workers, and two local builds of `@demo/contract` at version `0.0.1`. The first build returns an empty label for a blank name. Both clients expect `Guest`. The sandbox corrects the library and installs the new build in one client at a time.
+
+| Installed build | Frontend check | Backend check |
+| --- | --- | --- |
+| Original in both clients | Fails | Fails |
+| Corrected in the frontend | Passes | Fails |
+| Corrected in both clients | Passes | Passes |
+
+Inspect `evidence.json` in the workspace for the worker calls, verification results, and remaining tasks. The central checklist at `central/specs/001-demo/tasks.md` leaves `T004` open for the next increment. To repeat a member check, run `node check.cjs` in `lib`, `front`, or `back`.
+
 ## Run the regression tests
 
 From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses Node.js and pnpm for a local package trial. It creates temporary repositories and uses fake workers. The tests exercise the real Spec Kit CLI, including upstream's `s3` and `lambda` example. The package trial uses offline installs and never publishes a package.
@@ -77,6 +97,6 @@ From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses N
 
 ## Attribution
 
-Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) unchanged. It adapts Joao Victor's installer, development tools, fake agent, and end-to-end tests. The Crossrepo installer selects components by role and checks the dependency files. The package trial adds a correction and a stale consumer to the upstream dispatch example.
+Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) unchanged. It adapts Joao Victor's installer, development tools, fake agent, and end-to-end tests. The Crossrepo installer selects components by role and checks the dependency files. The package trial follows his [sandbox](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/scripts/dev/sandbox.py) and adds a correction and a stale consumer.
 
 [Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).

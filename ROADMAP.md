@@ -4,11 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R02 and R03 are done.** The developer accepted the companion architecture. The [R03 installer](README.md#install-the-development-version) installs the upstream step and workflows centrally and the upstream extension in each member. Crossrepo checks compatibility and workspace readiness. Incremental coordination remains a test scenario.
+**R04 is done.** The [local package sandbox](README.md#run-the-local-package-sandbox) reproduces the library correction in four disposable repositories. Both clients use the corrected build. [The R04 checks](#r04-test-workspace) passed on Spec Kit 1.4.8 and 1.5.1.
 
-The [R03 checks](#r03-integration-baseline) passed on Spec Kit 1.4.8 and 1.5.1. No blockers remain for the integration baseline.
-
-Next, review the [local package trial](tests/test_iteration.py) against R04. It already creates all four repositories. Reuse that setup for later milestones.
+Next, start R05 with failing tests for missing repositories, local changes, unpushed commits, and divergence. Reuse the [workspace setup](scripts/dev/workspace.py) with local test remotes. Check every repository before changing any branch.
 
 ## Milestones
 
@@ -24,7 +22,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R01 | Development workflow | R00 | Done | A fresh session can find the rules, current state, and next action in this checkout. |
 | R02 | Upstream assessment | R01 | Done | The developer has reviewed the proposed changes against a pinned release and its tests. |
 | R03 | Establish the integration baseline | R02 | Done | The reviewed installation works in a clean workspace, passes the agreed tests, and reproduces the upstream example. The README credits upstream and explains reuse. |
-| R04 | Test workspace | R03 | Planned | A disposable central repository, library, frontend, and backend reproduce a local library change in both consumers. |
+| R04 | Test workspace | R03 | Done | A disposable central repository, library, frontend, and backend reproduce a local library change in both consumers. |
 
 ### Develop a feature across repositories
 
@@ -53,12 +51,24 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
 
+## R04 test workspace
+
+- [x] Share the R03 repository setup between the regression tests and the [sandbox](scripts/dev/sandbox.py).
+- [x] Verify that the corrected package reaches both consumers without a version change.
+- [x] Compare the run with [saved evidence](tests/golden/sandbox/local-package.json). Reject existing output directories and paths inside this checkout.
+
+The R03 test already exercised the correction. R04 follows the [upstream sandbox](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/scripts/dev/sandbox.py) so a developer can inspect the repositories after a run. The Crossrepo scenario records each refresh because the final report alone cannot show when the backend used the stale build.
+
+`scripts/dev/check.sh sandbox run local-package` reproduced both initial failures and the stale backend. Both consumers passed after the second refresh. The next task stayed open. The [sandbox test](tests/test_sandbox.py) compared both installed modules with the corrected archive and ran the member checks again.
+
+Lint and type checks passed. All nine tests passed with both CLI versions and a local copy of the pinned upstream commit. The scenario uses fake workers and offline pnpm installs. It adds no installed commands. Browser validation remains in R09.
+
 ## R03 integration baseline
 
 - [x] Pin upstream at [`edb9ade`](https://github.com/joaopaschuino/speckit-multirepo/commit/edb9ade579dbe9c79585122aedbd9b617be4106c). Credit Joao Victor and retain the upstream license.
 - [x] Install both roles in separate Spec Kit projects. Reject an active split hook before installing central components.
 - [x] Detect missing or changed workflow files and missing registrations. Verify that reinstallation restores the pinned files.
-- [x] Reproduce the upstream [happy scenario](tests/test_e2e_workflow.py) and the [local package trial](tests/test_iteration.py).
+- [x] Reproduce the upstream [happy scenario](tests/test_e2e_workflow.py) and the [local package trial](tests/test_sandbox.py).
 - [x] Test the installed readiness command with Codex in a disposable workspace.
 
 The [installer](install.sh) follows upstream's development installation procedure. It selects the central components individually to preserve the feature checklist. The [dependency check](scripts/python/check.py) compares file checksums because the stable and development steps share a version. The check runs before the readiness workflow. Invoking upstream directly bypasses it.

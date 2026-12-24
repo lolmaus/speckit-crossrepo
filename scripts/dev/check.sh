@@ -3,6 +3,7 @@
 # Tool versions (pinned in pyproject.toml, locked in uv.lock).
 #
 # Usage: scripts/dev/check.sh [all|lint|types|test] [pytest args...]
+#        scripts/dev/check.sh sandbox list | run local-package [--out DIR]
 #
 #   lint   ruff + bash -n + shellcheck over every *.sh
 #   types  mypy over the integration checks
@@ -34,7 +35,7 @@ lint() {
 
 types() {
   echo "==> types"
-  run mypy scripts/python scripts/dev/pin.py
+  run mypy --explicit-package-bases scripts/python scripts/dev
 }
 
 tests() {
@@ -48,9 +49,11 @@ case "$target" in
   lint) lint ;;
   types) types ;;
   test) tests "$@" ;;
+  sandbox) run python -m scripts.dev.sandbox "$@" ;;
   all) lint; types; tests "$@" ;;
   *)
     echo "usage: $0 [all|lint|types|test] [pytest args...]" >&2
+    echo "       $0 sandbox list | run local-package [--out DIR]" >&2
     exit 2
     ;;
 esac
