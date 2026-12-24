@@ -1,0 +1,18 @@
+{
+  "commit": "edb9ade579dbe9c79585122aedbd9b617be4106c",
+  "files": {
+    "steps/multirepo-implement/__init__.py": "ed9ccdf30fbf1f71f083ff8662edca01bc4c8ef8515211fd55ee63b61ffaa5fb",
+    "steps/multirepo-implement/bootstrap.py": "3f878e9b6d1c218513d2fe278b5c8c8317d5d53b2f5cc5026cbc3372b08b90c8",
+    "steps/multirepo-implement/contract.py": "f344668ec41bd3ea63ab6380259aaa1ade36c55e07f1ab570e36664640d26e65",
+    "steps/multirepo-implement/report_html.py": "f1d7f40c9b3c9ee459c0eaae99658c0157cf657d40f9f3eb5eef32c0d93c81b5",
+    "steps/multirepo-implement/settings.py": "eef07f25fd0cd387e88b9715053541a2f3b2685b31459d0ac815c24a349fcfb6",
+    "steps/multirepo-implement/step.yml": "64927af49dd6edc09050e6d4fcc8a30a5fe64522decf6e8836b82d7acd55c827",
+    "steps/multirepo-implement/tasks.py": "ba10aa28dc9939064e16e3e4592acd5470e79ba3f7645c945e847453f2d3b72b",
+    "steps/multirepo-implement/validation.py": "164197d6254e9029b34ee5b491ae937b810e15467e9a5707070cc8b7b21b10da",
+    "steps/multirepo-implement/verification.py": "64ea517555c01e2e86a32b31a789630da445d22ee08b38864e46dcd5112a1335",
+    "steps/multirepo-implement/workspace.py": "f863b870bf9cd421bf881e921bb838b0ea95b440056afdd2f466b0c41dbd97be",
+    "multirepo-bootstrap/workflow.yml": "3a8bf5ad414c0f1e99bb695b35f7a54cf4518e57858cdb9534da6cd687959dbe",
+    "multirepo-check/workflow.yml": "a0a90e5e0c0a35871e93d5a356d7bdda40fce947fb8ab25dae7c37609f8b59ef",
+    "multirepo/workflow.yml": "3db24ea53f458a5f8a06dbc7d60977d72938d0aa8dacecec6367f77d8db08489"
+  }
+}

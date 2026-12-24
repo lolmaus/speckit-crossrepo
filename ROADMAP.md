@@ -4,11 +4,11 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R02 awaits developer review.** The [disposable companion](#disposable-companion) kept upstream dispatch and updated the central checklist after verification. The prototype stayed outside this checkout.
+**R02 and R03 are done.** The developer accepted the companion architecture. The [R03 installer](README.md#install-the-development-version) installs the upstream step and workflows centrally and the upstream extension in each member. Crossrepo checks compatibility and workspace readiness. Incremental coordination remains a test scenario.
 
-Two automated tests passed on both Spec Kit 1.4.8 and 1.5.1. On 1.4.8, a [fresh coordinator](#fresh-coordinator-trial) completed one increment with four real workers. It received no advance description of the defect. The trial used a prepared checklist and explicit recovery instructions.
+The [R03 checks](#r03-integration-baseline) passed on Spec Kit 1.4.8 and 1.5.1. No blockers remain for the integration baseline.
 
-Next, review the [proposed R03 scope](#proposed-r03-scope) with the developer. Decide whether to replace the central split and orchestration commands while retaining the upstream workflows and member installation. Record the decision before starting R03.
+Next, review the [local package trial](tests/test_iteration.py) against R04. It already creates all four repositories. Reuse that setup for later milestones.
 
 ## Milestones
 
@@ -22,8 +22,8 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R00 | Requirements | None | Done | The [requirements](docs/requirements.md) cover the reference workflow, constraints, and open decisions. |
 | R01 | Development workflow | R00 | Done | A fresh session can find the rules, current state, and next action in this checkout. |
-| R02 | Upstream assessment | R01 | Awaiting review | The developer has reviewed the proposed changes against a pinned release and its tests. |
-| R03 | Establish the integration baseline | R02 | Planned | The reviewed installation works in a clean workspace, passes the agreed tests, and reproduces the upstream example. The README credits upstream and explains reuse. |
+| R02 | Upstream assessment | R01 | Done | The developer has reviewed the proposed changes against a pinned release and its tests. |
+| R03 | Establish the integration baseline | R02 | Done | The reviewed installation works in a clean workspace, passes the agreed tests, and reproduces the upstream example. The README credits upstream and explains reuse. |
 | R04 | Test workspace | R03 | Planned | A disposable central repository, library, frontend, and backend reproduce a local library change in both consumers. |
 
 ### Develop a feature across repositories
@@ -53,6 +53,22 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
 
+## R03 integration baseline
+
+- [x] Pin upstream at [`edb9ade`](https://github.com/joaopaschuino/speckit-multirepo/commit/edb9ade579dbe9c79585122aedbd9b617be4106c). Credit Joao Victor and retain the upstream license.
+- [x] Install both roles in separate Spec Kit projects. Reject an active split hook before installing central components.
+- [x] Detect missing or changed workflow files and missing registrations. Verify that reinstallation restores the pinned files.
+- [x] Reproduce the upstream [happy scenario](tests/test_e2e_workflow.py) and the [local package trial](tests/test_iteration.py).
+- [x] Test the installed readiness command with Codex in a disposable workspace.
+
+The [installer](install.sh) follows upstream's development installation procedure. It selects the central components individually to preserve the feature checklist. The [dependency check](scripts/python/check.py) compares file checksums because the stable and development steps share a version. The check runs before the readiness workflow. Invoking upstream directly bypasses it.
+
+`scripts/dev/check.sh all -q` passed lint, type checks, and seven tests on Spec Kit 1.4.8. The same seven tests passed with the 1.5.1 CLI. They used a local Git repository containing the pinned commit. A separate install fetched the commit from GitHub.
+
+The Codex session followed the installed command without human intervention. It reported the missing client and listed only the producer. After client installation, the check reported both members in dependency order. Neither run dispatched a worker.
+
+The package trial uses real offline pnpm installs and fake workers. Only the test assigns tasks and updates the checklist. The test detected a stale backend and verified both clients after the second install. It left the next increment open. The installed command has no dependency on the trial's member names, package manager, or checklist format.
+
 ## R02 assessment checklist
 
 - [x] Record the upstream tag, commit, and supported Spec Kit version.
@@ -64,7 +80,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Test whether upstream workers can revisit the library after consumer checks fail and leave future tasks open.
 - [x] Exercise a disposable companion with local package installs and automatic checklist updates.
 - [x] Repeat the trial with a fresh coordinator that has no prior knowledge of the defect.
-- [ ] Review the proposed changes with the developer and update the roadmap.
+- [x] Review the proposed changes with the developer and update the roadmap.
 
 ### Stable release baseline
 
@@ -174,7 +190,7 @@ Both CLIs installed the companion without upstream, even when the test manifest 
 
 Pin the source commit because [upstream deletes older beta tags](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/.github/workflows/prerelease.yml#L72-L82). Update the step and workflows together. Before changing the pin, review upstream changes and repeat the clean install, upgrade, iteration, and convergence checks. Prefer an upstream fix over maintaining a local patch.
 
-### Proposed R03 scope
+### Accepted scope after R02
 
 Test a companion extension with the upstream step and workflows in the central repository and the upstream worker command in each member. Keep upstream source outside this repository. Credit upstream and follow its test conventions.
 

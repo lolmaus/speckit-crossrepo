@@ -1,0 +1,82 @@
+# Crossrepo for Spec Kit
+
+Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
+
+**Development status.** Use disposable projects. The first command, `speckit.crossrepo.check`, reports workspace readiness. Incremental coordination and local package updates run only in tests. Git preparation, delivery, and handoff remain planned.
+
+## Install the development version
+
+Use Bash, Git, tar, and uv. The development environment includes Python dependencies and Spec Kit 1.4.8. The tests also pass with Spec Kit 1.5.1.
+
+1. From the Crossrepo checkout, prepare the environment.
+
+   ```bash
+   uv sync --locked
+   source .venv/bin/activate
+   ```
+
+2. Choose a central repository and one or more member repositories. Initialize Spec Kit in each with the integration you use. Keep these projects outside the Crossrepo checkout.
+
+3. Run the installer from the Crossrepo checkout. Replace the paths with your project directories.
+
+   ```bash
+   ./install.sh central /path/to/central
+   ./install.sh member /path/to/library
+   ./install.sh member /path/to/client
+   ```
+
+4. In the central repository, create `.specify/workspace.yml`. This example assumes sibling directories.
+
+   ```yaml
+   schema_version: "1.0"
+   workspace:
+     id: demo
+     name: Demo
+   members:
+     - id: library
+       path: ../library
+     - id: client
+       path: ../client
+       depends_on: [library]
+   ```
+
+The installer fetches the commit in `upstream.json` from GitHub. To use a local Git repository that contains that commit, set `CROSSREPO_UPSTREAM` to its absolute path. The installer reads committed files only.
+
+| Role | Installed components |
+| --- | --- |
+| Central | Crossrepo, the upstream `multirepo-implement` step, and the `multirepo`, `multirepo-check`, and `multirepo-bootstrap` workflows |
+| Member | The upstream extension and its governance section in `AGENTS.md` |
+
+The central installation omits the upstream command pack. Its `after_tasks` hook replaces the complete feature checklist with a status table. If that hook is active, installation stops before changing the project. Resolve the conflict before retrying.
+
+## Check the workspace
+
+In the central repository, invoke `speckit-crossrepo-check` in your agent. Keep the environment active so that `python3` can import PyYAML and `specify` is on the path.
+
+To run the same checks from Bash, use the following commands.
+
+```bash
+python3 .specify/extensions/crossrepo/scripts/python/check.py &&
+    specify workflow run multirepo-check --json
+```
+
+Read `step_results.check.output` in `.specify/workflows/runs/<run_id>/state.json`. A completed run can report missing members. With both example projects ready, the library appears in the first wave and the client in the second. The check dispatches no workers.
+
+The checker compares installed workflow files with the pinned checksums and checks registration. Direct calls to upstream workflows bypass the Crossrepo checker. To repair an installation, review any local edits first. Rerunning the installer replaces the managed components.
+
+## Run the regression tests
+
+From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses Node.js and pnpm for a local package trial. It creates temporary repositories and uses fake workers. The tests exercise the real Spec Kit CLI, including upstream's `s3` and `lambda` example. The package trial uses offline installs and never publishes a package.
+
+## Update the upstream dependency
+
+1. Review the upstream changes and check out the candidate commit in a separate clone.
+2. Set `CROSSREPO_UPSTREAM` to the absolute path of that clone.
+3. Run `python3 scripts/dev/pin.py "$CROSSREPO_UPSTREAM"` from the Crossrepo checkout.
+4. Review the changes to `upstream.json`. Run the regression tests and repeat the installation in a disposable workspace. Check both the central and member commands before committing the new pin.
+
+## Attribution
+
+Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) unchanged. It adapts Joao Victor's installer, development tools, fake agent, and end-to-end tests. The Crossrepo installer selects components by role and checks the dependency files. The package trial adds a correction and a stale consumer to the upstream dispatch example.
+
+[Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).
