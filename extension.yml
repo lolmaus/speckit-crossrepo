@@ -3,7 +3,7 @@ extension:
   id: crossrepo
   name: Crossrepo
   version: "0.1.0"
-  description: Check upstream workflows and Git branches across a Spec Kit workspace.
+  description: Check a Spec Kit workspace, prepare branches, and plan changes across repositories.
   author: Andrey Mikhaylov
   repository: https://github.com/lolmaus/speckit-crossrepo
   license: MIT
@@ -19,9 +19,18 @@ provides:
     - name: speckit.crossrepo.prepare
       file: commands/speckit.crossrepo.prepare.md
       description: Check Git and prepare a feature branch across the workspace.
+    - name: speckit.crossrepo.impact
+      file: commands/speckit.crossrepo.impact.md
+      description: Trace a feature across repositories and record its impact in the central plan.
 
   config:
     - name: crossrepo-config.yml
       template: config-template.yml
       description: Choose the default base branch and any member overrides.
       required: false
+
+hooks:
+  after_plan:
+    command: speckit.crossrepo.impact
+    optional: false
+    description: Review member responsibilities and shared rules before task generation.

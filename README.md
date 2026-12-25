@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace) and [prepares feature branches](#prepare-feature-branches). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Delivery and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), and [reviews the plan](#review-the-impact-of-a-change). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Delivery and handoff remain planned.
 
 ## Install the development version
 
@@ -117,6 +117,20 @@ Git cannot switch multiple repositories atomically. If setup stops, check `curre
 
 Before running `speckit-specify`, check `hooks.before_specify` in `.specify/extensions.yml`. An active `speckit.git.feature` hook can create a second branch in the central repository. Crossrepo leaves hook configuration unchanged.
 
+## Review the impact of a change
+
+Run `speckit-plan` in the central repository. Crossrepo registers `speckit.crossrepo.impact` as a mandatory `after_plan` hook. The agent adds a **Cross-repository impact** section to the active feature's `plan.md`. To repeat the review or recover from a missed hook, invoke `speckit-crossrepo-impact` directly.
+
+The agent checks all members before task generation. In `.specify/workspace.yml`, use `depends_on` for execution order and `communicates_with` for runtime connections. A gateway can filter an API response without importing the contract package. A browser can validate the same response and keep a separate mock.
+
+Before generating tasks, review the [example plan](tests/golden/impact/plan.md) and check your own plan for the following details.
+
+- Each member has an owner tag such as `repo: library`, evidence from the project, and a reason to change, verify, or skip it.
+- The plan identifies the local builds to refresh, the checks to repeat after a correction, and any manual validation.
+- The plan names the applicable central and member instructions, guides, and skills. Upstream workers read the plan and receive a separate bundle of workspace, type, and local constitutions.
+
+The agent writes the assessment. The upstream readiness workflow checks access to the members and constitutions. A successful workflow run alone cannot establish that the plan covers every consumer. Resolve open questions with the agent before implementation.
+
 ## Run the local package sandbox
 
 From the Crossrepo checkout, run the following command with Node.js and pnpm on your path.
@@ -151,5 +165,7 @@ From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses N
 ## Attribution
 
 Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) unchanged. It adapts Joao Victor's installer, development tools, fake agent, and end-to-end tests. The Crossrepo installer selects components by role and checks the dependency files. The package trial follows his [sandbox](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/scripts/dev/sandbox.py) and adds a correction and a stale consumer.
+
+The impact review borrows the evidence checks from his [domain command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.domain.md) and ownership rules from his [task command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md). Crossrepo applies them during planning and keeps the central checklist intact.
 
 [Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).

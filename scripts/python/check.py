@@ -65,6 +65,7 @@ def check_central() -> str:
     lock = json.loads((ROOT / "upstream.json").read_text())
     check_command("crossrepo", "speckit.crossrepo.check")
     check_command("crossrepo", "speckit.crossrepo.prepare")
+    check_command("crossrepo", "speckit.crossrepo.impact")
     check_install(lock["files"])
     return lock["commit"]
 

@@ -46,7 +46,7 @@ for workflow in multirepo multirepo-check multirepo-bootstrap; do
 done
 "$SPECIFY_BIN" extension add "$src" --dev --force
 extension=.specify/extensions/crossrepo
-for file in upstream.json extension.yml commands/speckit.crossrepo.{check,prepare}.md scripts/python/{check,prepare}.py; do
+for file in upstream.json extension.yml commands/speckit.crossrepo.{check,prepare,impact}.md scripts/python/{check,prepare}.py; do
   cmp "$src/$file" "$extension/$file"
 done
 python3 "$extension/scripts/python/check.py"

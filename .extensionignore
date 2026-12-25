@@ -10,6 +10,7 @@
 /commands/*
 !/commands/speckit.crossrepo.check.md
 !/commands/speckit.crossrepo.prepare.md
+!/commands/speckit.crossrepo.impact.md
 !/scripts/
 /scripts/*
 !/scripts/python/

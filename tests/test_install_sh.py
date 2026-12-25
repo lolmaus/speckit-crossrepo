@@ -49,6 +49,10 @@ def test_central_install_and_repair(tmp_path):
     install(project)
     run(project, "python3", CHECK)
     assert settings.read_text() == "base_branch: trunk\n"
+    hooks = yaml.safe_load((config / "extensions.yml").read_text())["hooks"]
+    assert [hook["command"] for hook in hooks["after_plan"]] == [
+        "speckit.crossrepo.impact"
+    ]
     registry = step.parent / "step-registry.json"
     data = json.loads(registry.read_text())
     del data["steps"]["multirepo-implement"]
