@@ -6,6 +6,7 @@ extension:
   description: Prepare a Spec Kit workspace and implement changes across repositories in short iterations.
   author: Andrey Mikhaylov
   repository: https://github.com/lolmaus/speckit-crossrepo
+  homepage: https://github.com/lolmaus/speckit-crossrepo
   license: MIT
 
 requires:
@@ -67,3 +68,9 @@ hooks:
     command: speckit.crossrepo.after-converge
     optional: false
     description: Verify the cross-repository feature after convergence.
+
+tags:
+  - multirepo
+  - orchestration
+  - workspace
+  - handoff

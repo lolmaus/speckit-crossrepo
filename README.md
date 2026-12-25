@@ -4,9 +4,77 @@ Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.c
 
 **Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews), [upgrade consumers after publication](#upgrade-consumers-after-publication), and [finish the feature](#finish-the-feature). You can [transfer unfinished work](#hand-off-a-feature) to another session, computer, or developer.
 
-## Install the development version
+## Try Crossrepo in three disposable repositories
 
-Use Bash, Git, tar, and uv. The development environment includes Python dependencies and Spec Kit 1.4.8. The tests also pass with Spec Kit 1.5.1.
+Check that a map viewer can receive work after its map data changes. This example uses local Git repositories on `trunk`. You need Bash, Git, tar, uv, and access to GitHub and PyPI. The check needs no agent account, Git remote, or package registry for your project.
+
+### Create the repositories
+
+Run the commands in one Bash session. Keep the Python environment active for each Crossrepo command.
+
+```bash
+demo=$(mktemp -d)
+cd "$demo"
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install 'specify-cli==1.4.8'
+for project in hub maps viewer; do
+	git init -q -b trunk "$project"
+	(cd "$project" && specify init --here --integration claude --script sh --ignore-agent-tools --force)
+done
+cd hub
+```
+
+Each repository now has a `.specify` directory. The Claude integration writes the command files. The example runs the checks from Bash.
+
+### Install the commands and workflows
+
+Crossrepo has no published release yet. This example downloads the current `main` branch. Review the [source](https://github.com/lolmaus/speckit-crossrepo) and the [pinned dependency](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) before you accept Spec Kit's trust prompt.
+
+```bash
+specify extension add crossrepo --from https://github.com/lolmaus/speckit-crossrepo/archive/refs/heads/main.zip
+```
+
+Spec Kit registers the central commands and hooks. Run the included installer to add the workflows and prepare both members.
+
+```bash
+bash .specify/extensions/crossrepo/install.sh central .
+bash .specify/extensions/crossrepo/install.sh member ../maps
+bash .specify/extensions/crossrepo/install.sh member ../viewer
+```
+
+The central check prints the upstream revision. Each member now has a governance section in `AGENTS.md`.
+
+### Verify the order of work
+
+Declare that `viewer` depends on `maps`. Use the new `hub` repository for this step. The first command replaces its workspace file.
+
+```bash
+cat > .specify/workspace.yml <<'YAML'
+schema_version: "1.0"
+workspace:
+  id: atlas
+  name: Atlas
+members:
+  - id: maps
+    path: ../maps
+  - id: viewer
+    path: ../viewer
+    depends_on: [maps]
+YAML
+python3 .specify/extensions/crossrepo/scripts/python/check.py &&
+	specify workflow run multirepo-check -i dispatch=external --json
+```
+
+Find the `run_id` in the output. Open `.specify/workflows/runs/<run_id>/state.json` and inspect `step_results.check.output`. Both members should have the status `ready`. The `waves` value should be `[["maps"], ["viewer"]]`. The check skips headless agent detection and starts no workers.
+
+To see a failure, change the viewer path to `../missing` and repeat the check. The workflow can still report `completed`. Look for `viewer` in the new report's `missing` list. Restore the path to `../viewer` and repeat the check.
+
+Run `deactivate` when you finish. The example files remain in `$demo`.
+
+## Install from a checkout
+
+Use this procedure for an existing disposable workspace. You need Bash, Git, tar, and uv. The checkout pins Spec Kit 1.4.8. We also test with Spec Kit 1.5.1.
 
 1. From the Crossrepo checkout, prepare the environment.
 
@@ -40,14 +108,18 @@ Use Bash, Git, tar, and uv. The development environment includes Python dependen
        depends_on: [library]
    ```
 
-The installer fetches the commit in `upstream.json` from GitHub. To use a local Git repository that contains that commit, set `CROSSREPO_UPSTREAM` to its absolute path. The installer reads committed files only.
+## Check what the installer changes
+
+The installer fetches the commit in `upstream.json` from GitHub. To use a local Git repository that contains that commit, set `CROSSREPO_UPSTREAM` to its absolute path. The installer reads committed upstream files only.
 
 | Role | Installed components |
 | --- | --- |
 | Central | The Crossrepo extension and workflow, the upstream `multirepo-implement` step, and the `multirepo`, `multirepo-check`, and `multirepo-bootstrap` workflows |
 | Member | The upstream extension and its governance section in `AGENTS.md` |
 
-The central installation omits the upstream command pack. Its `after_tasks` hook replaces the complete feature checklist with a status table. If that hook is active, installation stops before changing the project. Resolve the conflict before retrying.
+After a Crossrepo update, rerun the central and member installers to refresh the dependencies. Review local edits first. The installer replaces managed files.
+
+The central installation omits the upstream command pack. Its `after_tasks` hook replaces the complete feature checklist with a status table. If that hook is active, the central installer stops before it adds workflows. A separate `specify extension add` can already have registered the Crossrepo commands. Resolve the conflict before retrying.
 
 If your formatter rewrites YAML, exclude the following installed files under `.specify/workflows/`. Crossrepo checks their exact contents. Even a change to the quote style fails the check.
 
@@ -133,7 +205,7 @@ Run `speckit-plan` in the central repository. Crossrepo registers `speckit.cross
 
 The agent checks all members before task generation. In `.specify/workspace.yml`, use `depends_on` for execution order and `communicates_with` for runtime connections. A gateway can filter an API response without importing the contract package. A browser can validate the same response and keep a separate mock.
 
-Before generating tasks, review the [example plan](tests/golden/impact/plan.md) and check your own plan for the following details.
+Before generating tasks, review the [example plan](https://github.com/lolmaus/speckit-crossrepo/blob/main/tests/golden/impact/plan.md) and check your own plan for the following details.
 
 - Each member has an owner tag such as `repo: library`, evidence from the project, and a reason to change, verify, or skip it.
 - The plan identifies the local builds to refresh, the checks to repeat after a correction, and any manual validation.
@@ -146,7 +218,7 @@ The agent writes the assessment. The upstream readiness workflow checks access t
 Keep the development environment active. The coordinator needs `specify` on the path and a `python3` that can import `specify_cli` and PyYAML.
 
 1. Run `speckit-tasks` in the central repository. Keep the full checklist in the feature's `tasks.md`.
-2. Invoke `speckit-crossrepo-iterate` with the story or task IDs to implement. For the [example checklist](tests/fixtures/display-names.md), request the first story only. The coordinator proposes `T001` for the library and `T002` and `T003` for the two consumers.
+2. Invoke `speckit-crossrepo-iterate` with the story or task IDs to implement. For the [example checklist](https://github.com/lolmaus/speckit-crossrepo/blob/main/tests/fixtures/display-names.md), request the first story only. The coordinator proposes `T001` for the library and `T002` and `T003` for the two consumers.
 3. Review the branches, assignments, dependency order, and verification commands. For a shared package, [set up the install check](#verify-local-builds-before-consumer-work). Choose a host with subagents or request upstream's headless CLI workers.
 4. Authorize the local work under your project rules. The helper supplies both workflow approvals for dispatch and report acceptance. If you require a separate decision on each report, stop at the preview.
 5. Inspect the central checklist and the feature's `verification/report.md`. The coordinator closes tasks only after the workers mark their assignments complete and the checks pass. Review any manual checks separately.

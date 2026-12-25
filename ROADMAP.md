@@ -4,9 +4,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R15 is done.** Fresh agents resumed implementation and delivery in the [reference trial](#r15-reference-project-validation). The final check confirmed all four merges. Pickup now selects the restored feature in the central checkout.
-
-Next, start R16 by checking the current Spec Kit catalog requirements. Have a fresh agent install the documented example in an unrelated workspace using only the public instructions.
+**R16 is in progress.** The [archive installer](#r16-catalog-readiness) passes the local installation test. Next, have a fresh agent follow the public guide and check the regression results on both supported CLI versions.
 
 ## Milestones
 
@@ -49,7 +47,18 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Done | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
-| R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+| R16 | Catalog readiness | R15 | In progress | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R16 catalog readiness
+
+- [x] Compare the package with the community catalog rules.
+- [x] Test installation from a ZIP archive and include the dependency installer.
+- [ ] Have a fresh agent exercise the [public example](README.md#try-crossrepo-in-three-disposable-repositories).
+- [ ] Record the regression results and the remaining publication steps.
+
+Spec Kit's [publishing guide](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/docs/extensions/publishing.md#submission-validation) requires a public repository and a versioned download. I confirmed anonymous access to the repository. The community catalog had no `crossrepo` entry. The [submission workflow](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/.github/workflows/add-community-extension.md) checks that the tag matches a GitHub release. The development archive cannot satisfy that check.
+
+The first tests failed because the manifest lacked tags and the installed package lacked `install.sh`. Upstream installs the commands and workflows separately. Crossrepo now includes its existing installer so users can install the pinned components without another checkout. When run inside the installed extension, the script preserves the original Spec Kit registration. The ZIP test checks both licenses, registration, member setup, and readiness.
 
 ## R15 reference project validation
 

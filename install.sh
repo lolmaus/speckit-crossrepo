@@ -45,9 +45,13 @@ for workflow in multirepo multirepo-check multirepo-bootstrap; do
   "$SPECIFY_BIN" workflow add "$upstream/workflow/$workflow" --dev
 done
 "$SPECIFY_BIN" workflow add "$src/workflow/crossrepo" --dev
-"$SPECIFY_BIN" extension add "$src" --dev --force
 extension=.specify/extensions/crossrepo
-for file in upstream.json extension.yml commands/speckit.crossrepo.{check,prepare,impact,iterate,before-converge,after-converge,review,release,finish,handoff,pickup}.md scripts/python/{check,prepare,iterate,convergence,review,release,finish,handoff}.py workflow/crossrepo/workflow.yml; do
-  cmp "$src/$file" "$extension/$file"
-done
+# An archive install already registered the commands. Reinstalling from the
+# destination would remove the source and replace the catalog registration.
+if [[ ! "$src" -ef "$extension" ]]; then
+  "$SPECIFY_BIN" extension add "$src" --dev --force
+  for file in install.sh upstream.json extension.yml commands/speckit.crossrepo.{check,prepare,impact,iterate,before-converge,after-converge,review,release,finish,handoff,pickup}.md scripts/python/{check,prepare,iterate,convergence,review,release,finish,handoff}.py workflow/crossrepo/workflow.yml; do
+    cmp "$src/$file" "$extension/$file"
+  done
+fi
 python3 "$extension/scripts/python/check.py"

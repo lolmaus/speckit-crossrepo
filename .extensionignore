@@ -1,6 +1,7 @@
 # Install only runtime files and notices. Keep local skills and tests out.
 /*
 !/extension.yml
+!/install.sh
 !/config-template.yml
 !/upstream.json
 !/LICENSE
