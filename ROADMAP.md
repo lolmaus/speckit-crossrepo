@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R16 awaits release review.** The [public installation trial](#installation-results) and local catalog checks passed with Spec Kit 1.4.8 and 1.5.1. The project defers releases during early development. I created no tag, release, or submission.
+**R17 is planned.** The developer will run the [manual pilot](docs/manual-pilot.md) before publication. R16 still awaits a decision on the [proposed release](#proposed-catalog-entry).
 
-Next, review the [proposed catalog entry](#proposed-catalog-entry) and decide whether to publish version 0.1.0. Spec Kit requires a GitHub release and a successful installation from its versioned URL before submission.
+Next, create the isolated workspace and record the fresh `dev` revisions. Compare the original installation, the upgraded upstream installation, and local Crossrepo before testing a feature.
 
 ## Milestones
 
@@ -50,6 +50,16 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Done | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Awaiting review | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+| R17 | Manual pilot | R15 | Planned | The developer tests a real feature in fresh clones and records failures, interventions, and gaps before release review. |
+
+## R17 manual pilot
+
+- [x] Prepare the [manual test plan](docs/manual-pilot.md) and check the upgrade commands.
+- [ ] Record the original versions and baseline checks. Upgrade the installed integrations and pinned Multirepo components.
+- [ ] Install local Crossrepo and verify the central hooks and member workers.
+- [ ] Test branch preparation, iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
+
+R15 used exported trees and older project skills. This pilot starts with fresh clones and upgrades each installed integration. The developer requested a plan only. I checked the cached `origin/dev` manifests, parsed the Bash examples, and tested the local remote setup with an empty Git fixture. The project upgrade and manual tests have not run.
 
 ## R16 catalog readiness
 
