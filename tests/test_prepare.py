@@ -186,3 +186,207 @@ def test_uncloned_member_inside_central_is_not_a_shared_checkout(tmp_path):
     assert rows["lib"]["members"] == ["verify", "lib"]
     assert rows["lib"]["issues"] == ["not-a-checkout"]
     assert not (central / "members/lib/.git").exists()
+
+
+CONFIG = ".specify/extensions/crossrepo/crossrepo-config.yml"
+FEATURE_BRANCH = "feat/123/new-widget"
+
+
+def branch_workspace(tmp_path):
+    central, _ = workspace(tmp_path, "lib", "back")
+    lib, back = tmp_path / "lib", tmp_path / "back"
+    manifest = central / ".specify/workspace.yml"
+    data = yaml.safe_load(manifest.read_text())
+    data["members"].append({"id": "verify", "path": "../lib"})
+    manifest.write_text(yaml.safe_dump(data))
+    (central / CONFIG).write_text("base_branch: main\nmember_bases:\n  lib: stable\n")
+    paths = (central, lib, back)
+    remotes = {path: publish(path) for path in paths}
+    git(lib, "branch", "-m", "stable")
+    for path in paths:
+        git(path, "switch", "-qc", "previous")
+        git(path, "push", "-qu", "team", "previous")
+    return paths, remotes
+
+
+def prepare(central, feature=FEATURE_BRANCH, *, apply=True, ok=False, base=None):
+    args = ["--feature", feature]
+    if base:
+        args.extend(["--base", base])
+    if apply:
+        args.append("--apply")
+    report = json.loads(run(central, "python3", PREPARE, *args, ok=ok))
+    assert report["can_prepare"] is ok
+    assert report["prepared"] is (ok and apply)
+    assert report["feature"] == feature
+    return {Path(row["path"]).name: row for row in report["repositories"]}
+
+
+def test_last_member_collision_prevents_all_branch_changes(tmp_path):
+    paths, remotes = branch_workspace(tmp_path)
+    central, lib, back = paths
+    git(remotes[back], "branch", FEATURE_BRANCH)
+    before = [snapshot(path) for path in paths]
+    rows = prepare(central)
+    assert "remote-collision" in rows["back"]["issues"]
+    assert [snapshot(path) for path in paths] == before
+
+    git(lib, "branch", "another")
+    before = [snapshot(path) for path in paths]
+    assert "local-collision" in prepare(central, "another")["lib"]["issues"]
+    assert "local-collision" in prepare(central, "another/sub")["lib"]["issues"]
+    assert "remote-collision" in prepare(central, "feat/123")["back"]["issues"]
+    assert [snapshot(path) for path in paths] == before
+
+
+def test_preview_then_create_from_live_bases_once_per_checkout(tmp_path):
+    paths, remotes = branch_workspace(tmp_path)
+    central, lib, back = paths
+    for remote in remotes.values():
+        (remote / "tracked").write_text("fresh")
+        commit(remote, "Advance base")
+    before = [snapshot(path) for path in paths]
+    rows = prepare(central, apply=False, ok=True)
+    assert [snapshot(path) for path in paths] == before
+    assert rows["lib"]["members"] == ["lib", "verify"]
+    assert rows["lib"]["base"]["branch"] == "stable"
+    assert rows["central"]["base"]["branch"] == "main"
+
+    (back / "pending").write_text("new work after preview")
+    assert "untracked" in prepare(central)["back"]["issues"]
+    assert all(git(path, "branch", "--show-current") == "previous" for path in paths)
+    (back / "pending").unlink()
+
+    rows = prepare(central, ok=True)
+    for path in paths:
+        tip = git(remotes[path], "rev-parse", "HEAD")
+        base = "stable" if path == lib else "main"
+        assert rows[path.name]["base"]["revision"] == tip
+        assert git(path, "rev-parse", base) == tip
+        assert git(path, "rev-parse", "HEAD") == tip
+        assert git(path, "branch", "--show-current") == FEATURE_BRANCH
+        assert (path / "tracked").read_text() == "fresh"
+        assert not git(path, "status", "--porcelain")
+        assert not git(remotes[path], "branch", "--list", FEATURE_BRANCH)
+    assert not (tmp_path / "calls").exists()
+
+
+def test_unchecked_out_base_and_unknown_bases_block_the_workspace(tmp_path):
+    paths, remotes = branch_workspace(tmp_path)
+    central, lib, back = paths
+    git(lib, "switch", "-q", "stable")
+    (lib / "local").write_text("preserve")
+    commit(lib, "Unpushed")
+    git(lib, "switch", "-q", "previous")
+    before = [snapshot(path) for path in paths]
+    assert "base-unpushed" in prepare(central)["lib"]["issues"]
+    (remotes[lib] / "other").write_text("diverged")
+    commit(remotes[lib], "Diverge")
+    assert "base-diverged" in prepare(central)["lib"]["issues"]
+    assert "missing-base" in prepare(central, base="absent")["back"]["issues"]
+    assert [snapshot(path) for path in paths] == before
+
+
+def test_remote_only_base_and_invalid_inputs(tmp_path):
+    central = tmp_path / "central"
+    init(central)
+    install(central)
+    (central / ".specify/workspace.yml").write_text(
+        yaml.safe_dump(
+            {
+                "schema_version": "1.0",
+                "workspace": {"id": "demo", "name": "Demo"},
+                "members": [{"id": "lib", "path": "../lib"}],
+            }
+        )
+    )
+    lib = tmp_path / "lib"
+    git(central, "init", "-q", "-b", "main", str(lib))
+    paths = (central, lib)
+    for path in paths:
+        git(publish(path), "branch", "release/current")
+    before = [snapshot(path) for path in paths]
+    assert "base_branch" in run(
+        central, "python3", PREPARE, "--feature", FEATURE_BRANCH, "--apply", ok=False
+    )
+    for invalid in ("-bad", "one..two", "@{-1}", "HEAD"):
+        assert "Invalid branch" in run(
+            central,
+            "python3",
+            PREPARE,
+            "--feature=" + invalid,
+            "--base",
+            "main",
+            "--apply",
+            ok=False,
+        )
+    assert [snapshot(path) for path in paths] == before
+    prepare(central, base="release/current", ok=True)
+    for path in paths:
+        assert git(path, "branch", "--show-current") == FEATURE_BRANCH
+        assert (
+            git(path, "rev-parse", "--abbrev-ref", "release/current@{u}")
+            == "team/release/current"
+        )
+
+
+def test_recheck_after_base_switch_catches_a_new_collision(tmp_path):
+    paths, remotes = branch_workspace(tmp_path)
+    central, _, back = paths
+    hook = back / ".git/hooks/post-checkout"
+    hook.write_text(f'#!/bin/sh\ngit -C "../back remote" branch {FEATURE_BRANCH}\n')
+    hook.chmod(0o755)
+    rows = prepare(central)
+    assert rows["back"]["issues"] == ["remote-collision"]
+    assert git(remotes[back], "branch", "--list", FEATURE_BRANCH)
+    for path in paths:
+        assert rows[path.name]["stage"] == "base-ready"
+        assert not git(path, "branch", "--list", FEATURE_BRANCH)
+
+
+def test_partial_failure_reports_actual_checkout_and_keeps_new_work(tmp_path):
+    paths, _ = branch_workspace(tmp_path)
+    central, lib, back = paths
+    hook = lib / ".git/hooks/post-checkout"
+    hook.write_text(f"""#!/bin/sh
+if [ "$(git branch --show-current)" = "{FEATURE_BRANCH}" ]; then
+    echo new > pending
+fi
+""")
+    hook.chmod(0o755)
+    rows = prepare(central)
+    assert rows["central"]["stage"] == "feature-ready"
+    assert rows["lib"]["issues"] == ["checkout-changed"]
+    assert rows["lib"]["current_branch"] == FEATURE_BRANCH
+    assert (lib / "pending").read_text() == "new\n"
+    assert rows["back"]["stage"] == "base-ready"
+    assert git(back, "branch", "--show-current") == "main"
+    assert not git(back, "branch", "--list", FEATURE_BRANCH)
+
+
+def test_conflicting_shared_bases_and_changed_workspace_stop_setup(tmp_path):
+    paths, remotes = branch_workspace(tmp_path)
+    central, lib, back = paths
+    settings = central / CONFIG
+    initial = settings.read_text()
+    settings.write_text(initial + "  verify: main\n")
+    failure = run(
+        central, "python3", PREPARE, "--feature", FEATURE_BRANCH, "--apply", ok=False
+    )
+    assert "Conflicting base branches" in failure
+    settings.write_text(initial)
+    assert all(git(path, "branch", "--show-current") == "previous" for path in paths)
+
+    remote = remotes[central]
+    manifest = remote / ".specify/workspace.yml"
+    data = yaml.safe_load(manifest.read_text())
+    data["members"].append({"id": "new-client", "path": "../new-client"})
+    manifest.write_text(yaml.safe_dump(data))
+    commit(remote, "Add a member")
+    rows = prepare(central)
+    assert rows["central"]["issues"] == ["workspace-changed"]
+    assert rows["central"]["current_branch"] == "main"
+    assert all(
+        git(path, "branch", "--show-current") == "previous" for path in (lib, back)
+    )
+    assert all(not git(path, "branch", "--list", FEATURE_BRANCH) for path in paths)

@@ -1,0 +1,6 @@
+# Set the common base branch here or pass --base for one feature.
+base_branch: ""
+
+# Map member IDs to base branches that differ from the common base.
+# For example, member_bases: {library: stable}
+member_bases: {}

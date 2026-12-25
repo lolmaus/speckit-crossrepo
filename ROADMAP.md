@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R05 is done.** The [Git check](README.md#check-git-before-starting-a-feature) reports local work and compares each current branch with its remote. [The R05 checks](#r05-workspace-preparation) passed on Spec Kit 1.4.8 and 1.5.1.
+**R06 is done.** The [prepare command](README.md#prepare-feature-branches) checks the proposed name, updates each base, and creates the feature branches. [The R06 checks](#r06-feature-branches) passed on Spec Kit 1.4.8 and 1.5.1.
 
-Next, start R06 with a feature branch name that already exists in the last member's remote. Verify that no repository creates the branch. Cover stale and diverged base branches before adding branch changes. Keep base branch names in project settings.
+Next, start R07 with a contract change that affects a gateway route and frontend mocks. Check which dependencies and rules the upstream workspace and governance bundle already cover. Include a consumer that validates the contract without importing the library.
 
 ## Milestones
 
@@ -29,7 +29,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
 | R05 | Workspace preparation | R04 | Done | Checks identify missing repositories, local work, unpushed commits, and divergence before switching branches. |
-| R06 | Feature branches | R05 | Planned | All repositories start on the intended branches from current bases. A name collision stops setup before branch creation. |
+| R06 | Feature branches | R05 | Done | All repositories start on the intended branches from current bases. A name collision stops setup before branch creation. |
 | R07 | Change impact and planning | R04 | Planned | The plan accounts for the contract, backend, gateway, frontend, and mocks. Each agent receives the applicable rules. |
 | R08 | Iterative implementation | R06, R07 | Planned | A failing consumer test can send the agent back to the library. Independent tasks can run in parallel. Recovery preserves completed work and approvals. |
 | R09 | Local dependencies and validation | R08 | Planned | Both consumers use the revised local build after a second iteration. Tests and browser checks establish the result. |
@@ -50,6 +50,23 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R06 feature branches
+
+- [x] Reject a collision on the last member's remote before switching any branch. Check local names and conflicting branch prefixes too.
+- [x] Check inactive bases for unpushed commits and divergence. Fast-forward bases and verify each revision before creating branches.
+- [x] Test shared checkouts, member overrides, remote-only bases, new collisions during setup, and partial failure.
+- [x] Follow the installed command through dependency installation in four disposable checkouts.
+
+The [configuration template](config-template.yml) follows the [upstream extension manifest](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/extension.yml#L40-L44). The [installation test](tests/test_install_sh.py) verifies that project settings survive reinstallation.
+
+Spec Kit 1.4.8's `create_new_feature_branch.py` checks remote names and creates one branch. The [Crossrepo script](scripts/python/prepare.py) separates those operations across the workspace. It checks every configured remote before switching bases and again before creating branches. A change to the central workspace or base settings during the update stops setup. The script reports partial progress and leaves existing work in place.
+
+The [Git tests](tests/test_prepare.py) first reproduced a false success for an occupied name on the last remote. A Git hook then reproduced a failure after switching branches. The report now includes the actual branch and the last verified stage for each checkout.
+
+This Codex session followed the [installed command](commands/speckit.crossrepo.prepare.md) without human intervention. Each base was one commit behind. The library used `stable` and the other three repositories used `main`. All four switched to `feat/123/new-widget` at their remote base revisions. The agent ran the project's offline pnpm install in each checkout and verified the installed package, revision, and clean working tree.
+
+`scripts/dev/check.sh all -q` passed lint, type checks, and 19 tests. The same 19 tests passed with the 1.5.1 CLI. The trial used local remotes and no competing `before_specify` hook. Before testing the full feature lifecycle, check whether `speckit.git.feature` would create a second central branch.
 
 ## R05 workspace preparation
 

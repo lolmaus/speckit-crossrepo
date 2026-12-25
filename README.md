@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace) and [Git branches](#check-git-before-starting-a-feature). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Branch setup, delivery, and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace) and [prepares feature branches](#prepare-feature-branches). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Delivery and handoff remain planned.
 
 ## Install the development version
 
@@ -66,7 +66,7 @@ The checker compares installed workflow files with the pinned checksums and chec
 
 ## Check Git before starting a feature
 
-In the central repository, invoke `speckit-crossrepo-prepare` in your agent. To get the JSON report directly, run the command below.
+In the central repository, invoke `speckit-crossrepo-prepare` without arguments. To get the JSON report directly, run the command below.
 
 ```bash
 python3 .specify/extensions/crossrepo/scripts/python/prepare.py
@@ -81,7 +81,41 @@ Read `repositories` even if the command exits with an error.
 - If `can_prepare` is false, review each checkout's `issues` and `changes` with the developer. Resolve the issues and repeat the check. The command stops on missing checkouts, local work, unpushed commits, divergence, or an upstream it cannot verify.
 - If `can_prepare` is true, check the `behind` counts. A clean branch that only trails its upstream can advance by fast-forward. The command leaves that update for branch setup.
 
-The check covers only the current branches. It does not verify the feature's base branches or create new branches.
+## Prepare feature branches
+
+1. Set the common base in the central repository's `.specify/extensions/crossrepo/crossrepo-config.yml`. In this example, the library uses `stable`. The central repository and client use `main`.
+
+   ```yaml
+   base_branch: main
+   member_bases:
+     library: stable
+   ```
+
+   Use member IDs from `.specify/workspace.yml`. Members that share a checkout share its base. Conflicting choices stop setup.
+
+2. Record dependency installation commands and any approval rules in your project instructions. Commit and push the setup files under your team's usual process before starting a feature.
+3. Invoke `speckit-crossrepo-prepare` with the proposed feature name, such as `feat/123/new-widget`. The agent previews the bases and checks the name against local branches and every configured remote. It follows your approval rules before switching branches.
+4. Review the agent's report. Each feature branch should point to the reported base revision. The agent runs your dependency installation commands and checks for changes afterward.
+
+To perform only the Git steps from Bash, preview the plan first.
+
+```bash
+python3 .specify/extensions/crossrepo/scripts/python/prepare.py --feature feat/123/new-widget
+```
+
+If `can_prepare` is true and the bases are correct, apply the plan.
+
+```bash
+python3 .specify/extensions/crossrepo/scripts/python/prepare.py --feature feat/123/new-widget --apply
+```
+
+For a one-time common base, pass `--base <branch>` to both commands. Member overrides still apply. An existing base must track a remote branch. If the base exists only on a remote, exactly one remote must offer it.
+
+`--apply` repeats the checks, fast-forwards the bases, and verifies their revisions. It checks for collisions again before creating any feature branch. New branches stay local. The script runs no dependency installation commands.
+
+Git cannot switch multiple repositories atomically. If setup stops, check `current_branch`, `stage`, `issues`, and `changes` for each checkout before retrying. Crossrepo leaves completed changes in place. If `workspace-changed` appears, review the updated workspace and base settings before starting again.
+
+Before running `speckit-specify`, check `hooks.before_specify` in `.specify/extensions.yml`. An active `speckit.git.feature` hook can create a second branch in the central repository. Crossrepo leaves hook configuration unchanged.
 
 ## Run the local package sandbox
 

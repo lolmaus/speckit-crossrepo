@@ -13,6 +13,12 @@ def test_central_install_and_repair(tmp_path):
     ext = config / "extensions/crossrepo"
     assert (project / ".claude/skills/speckit-crossrepo-check/SKILL.md").is_file()
     assert (project / ".claude/skills/speckit-crossrepo-prepare/SKILL.md").is_file()
+    settings = ext / "crossrepo-config.yml"
+    assert yaml.safe_load(settings.read_text()) == {
+        "base_branch": "",
+        "member_bases": {},
+    }
+    settings.write_text("base_branch: trunk\n")
     assert not (config / "extensions/multirepo").exists()
     assert not any(
         (ext / name).exists()
@@ -42,6 +48,7 @@ def test_central_install_and_repair(tmp_path):
     assert "workflow.yml" in run(project, "python3", CHECK, ok=False)
     install(project)
     run(project, "python3", CHECK)
+    assert settings.read_text() == "base_branch: trunk\n"
     registry = step.parent / "step-registry.json"
     data = json.loads(registry.read_text())
     del data["steps"]["multirepo-implement"]

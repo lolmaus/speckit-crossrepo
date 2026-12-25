@@ -18,4 +18,10 @@ provides:
       description: Check the installed dependencies and report workspace readiness.
     - name: speckit.crossrepo.prepare
       file: commands/speckit.crossrepo.prepare.md
-      description: Check the central and member repositories before switching branches.
+      description: Check Git and prepare a feature branch across the workspace.
+
+  config:
+    - name: crossrepo-config.yml
+      template: config-template.yml
+      description: Choose the default base branch and any member overrides.
+      required: false
