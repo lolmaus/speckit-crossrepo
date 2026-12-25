@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews) and [upgrade consumers after publication](#upgrade-consumers-after-publication). Feature completion and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews), [upgrade consumers after publication](#upgrade-consumers-after-publication), and [finish the feature](#finish-the-feature). Handoff and pickup remain planned.
 
 ## Install the development version
 
@@ -236,6 +236,18 @@ Give the agent the upgrade commands and the following checks. Crossrepo runs eac
 5. Require `verified` to be true and the planned integration checks to pass before consumer commits. Inspect the feature's `verification/release-*.log` files for failures. Repeat any manual browser checks against the published package.
 
 Check the source even when the version and build match. For example, a pnpm lockfile can still resolve a local tarball with the same version and integrity value as the registry package.
+
+## Finish the feature
+
+1. After convergence, complete any required [package upgrades](#upgrade-consumers-after-publication). Keep the prepared feature branches checked out. Invoke `speckit-crossrepo-finish` in the central session.
+2. Review the agent's list of changed checkouts. Include consumers with dependency changes even if they had no implementation tasks. Authorize the remaining commits, pushes, and reviews under your project rules.
+3. If a member review is pending, leave the central artifacts and review untouched. Run the command again when the review changes. The agent checks the host's merge record and verifies that the merge revision belongs to the configured target branch.
+4. After all required member merges, review the final specification, plan, and task records. The agent records the member reviews, published versions, and validation results in the plan unless your project specifies another location.
+5. Authorize the central commit, push, and review. Before opening the review, the agent checks that the pushed commit includes the required artifacts. The feature stays open until the host confirms the central merge and the agent verifies the merged files.
+
+The [finish command](commands/speckit.crossrepo.finish.md) shows the Git checks for each stage. The agent supplies the reviewed head and merge revision from your Git host. These IDs can differ after a squash merge. If the host deletes the source branch, the agent still needs the merge record.
+
+If a check fails, inspect the reported checkout and preserve its changes. A member checkout with pending edits needs attention even if its review has merged. For an unchanged checkout, the helper expects the feature branch at the local base revision with no remote feature branch.
 
 ## Run the local package sandbox
 

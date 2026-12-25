@@ -44,7 +44,9 @@ python3 -B .specify/extensions/crossrepo/scripts/python/review.py push --feature
 
 ## Manage a pull request
 
-Use the project's approved CLI or connector. Confirm the exact repository and target from the Git remote. Check the release order in the plan. Require current successful convergence before opening the library review. After the library merges, report the merge revision for `speckit-crossrepo-release`. Require verified upgrades before consumer reviews. Keep central delivery on hold until the required member merges.
+Use the project's approved CLI or connector. Confirm the exact repository and target from the Git remote. Check the release order in the plan. Require current successful convergence before opening the library review. After the library merges, report the merge revision for `speckit-crossrepo-release`. If the plan requires publication, require verified upgrades before consumer reviews.
+
+Before opening or updating the central delivery review, require `speckit-crossrepo-finish` to verify the member merges and pushed central artifacts. If this check is missing, report the next step and stop. A merged member review completes only that member's delivery.
 
 1. Before creation, confirm the live source revision matches the intended push. Search again to avoid duplicates. Stop if the lookup fails. Reuse an open review. Report a merged review as complete. Report a closed, unmerged review or ambiguous matches for a decision. Create only the authorized review, then verify its URL, source, target, and revision.
 2. Read feedback, unresolved threads, required checks, decisions, and merge status for that revision. If the head changes, refresh the evidence. Never transfer approvals or passing checks from an older revision. Report failures and who must act. Route code changes through the iteration command and repeat affected checks and convergence.

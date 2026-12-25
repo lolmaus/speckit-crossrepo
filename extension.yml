@@ -37,6 +37,9 @@ provides:
     - name: speckit.crossrepo.release
       file: commands/speckit.crossrepo.release.md
       description: Check publication and replace local dependencies with the verified release.
+    - name: speckit.crossrepo.finish
+      file: commands/speckit.crossrepo.finish.md
+      description: Verify member merges, finalize the central artifacts, and confirm the central merge.
 
   config:
     - name: crossrepo-config.yml

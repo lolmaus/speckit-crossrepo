@@ -16,6 +16,7 @@
 !/commands/speckit.crossrepo.after-converge.md
 !/commands/speckit.crossrepo.review.md
 !/commands/speckit.crossrepo.release.md
+!/commands/speckit.crossrepo.finish.md
 !/scripts/
 /scripts/*
 !/scripts/python/
@@ -26,6 +27,7 @@
 !/scripts/python/convergence.py
 !/scripts/python/review.py
 !/scripts/python/release.py
+!/scripts/python/finish.py
 !/workflow/
 !/workflow/crossrepo/
 !/workflow/crossrepo/workflow.yml

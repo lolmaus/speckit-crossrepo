@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R12 is done.** The [release command](#r12-publication-and-upgrades) blocked upgrades while the package was missing. Both consumers passed with the registry package in the disposable pnpm trial. All 35 tests passed on both CLIs.
+**R13 is done.** The [finish command](#r13-feature-completion) kept the central artifacts unchanged while the backend review was pending. The disposable trial reported completion only after the central merge. All 38 tests passed on both CLIs.
 
-Next, start R13 with one merged consumer review and one pending review. Check that central finalization waits for both merges and that the feature stays open until the central merge.
+Next, start R14 with two disposable clones. Test transfer of unpushed commits, staged edits, unstaged edits, and new files without force pushes. Compare the [handoff options](docs/requirements.md#open-decisions) before choosing how to transfer work and coordinate pickup.
 
 ## Milestones
 
@@ -41,7 +41,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R11 | Commits and reviews | R06 | Done | The agent checks remote changes, follows approval rules, and tracks pushes, reviews, checks, and merges. |
 | R12 | Publication and upgrades | R10, R11 | Done | Consumers wait for the expected release. They replace local overrides with the same published version and pass verification. |
-| R13 | Feature completion | R12 | Planned | Both consumer changes merge before the central review begins. The central merge completes the feature. |
+| R13 | Feature completion | R12 | Done | Both consumer changes merge before the central review begins. The central merge completes the feature. |
 | R14 | Handoff and pickup | R08, R11 | Planned | A fresh session on another clone restores unfinished work and context. Only one session can claim the feature. |
 
 ### Validate and prepare for publication
@@ -50,6 +50,25 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R13 feature completion
+
+- [x] Hold central finalization while a consumer review is pending.
+- [x] Check the pushed central artifacts before opening the review.
+- [x] Require host confirmation and verify all merge revisions on the target branches.
+- [x] Run the regression suite on both CLIs.
+
+[Upstream's final report](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md#L150-L161) recommends member reviews after verification. Spec Kit's `speckit-implement` checks tasks, behavior, tests, and the plan on both supported CLIs. The [finish command](commands/speckit.crossrepo.finish.md) adds the required merge order. It reuses the review command for host operations and leaves the project's artifact conventions in place.
+
+The [helper](scripts/python/finish.py) reuses the convergence checklist and Git checks without dispatch. The agent confirms the host's mapping between each reviewed head and its merge revision. Git checks the source and verifies that the merge revision belongs to the live target history. This allows squash merges and later commits on the target. The helper also checks the pushed central files and compares the reviewed feature directory with the merge result.
+
+The [tests](tests/test_finish.py) cover pending reviews, open tasks, shared checkouts, deleted source branches, changes outside the task list, and missing central files. Two negative cases exposed gaps in the first version. The helper now rejects a target revision that predates the source and a published source that differs from the reviewed head.
+
+I ran the installed command as the Codex coordinator with local Git remotes and a simulated review CLI. The trial used fixture results for convergence, publication, and unit checks. The library and frontend had merged. The backend still needed approval. All seven feature files stayed unchanged and the host recorded no central review.
+
+After the simulated reviewer merged the backend, I recorded the three member reviews and package checks in the plan. I used the installed review helper to commit and push the seven files. The host received one central review request. The feature stayed open until the simulated reviewer approved and merged it. I confirmed the order in the host log and checked all four target revisions independently. No person intervened. The trial did not exercise a live forge or a fresh coordinator.
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and 38 tests with Spec Kit 1.4.8. All 38 tests passed with the 1.5.1 CLI too. After clarifying retries, I reran the three finish tests on both CLIs. All passed. I reinstalled the command and confirmed the completed feature again without a new commit or review.
 
 ## R12 publication and upgrades
 
