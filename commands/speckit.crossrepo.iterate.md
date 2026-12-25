@@ -69,4 +69,10 @@ Inspect the reported workflow state, member logs under `verification/`, and work
 - For a member defect, give the responsible worker its failed check details and the corrective task. Keep unrelated assignments intact.
 - For a failed tool or interrupted run, verify the local effects first. Resume with `start` for the same selection. If the cause remains unclear, the fix exceeds approval, or a retry fails, stop and report the evidence.
 
-Report pending checks separately. A verified increment does not establish convergence. Do not commit, push, publish, or open reviews as part of this command.
+Report pending checks separately. Do not commit, push, publish, or open reviews as part of this command.
+
+## Finish implementation
+
+If any task or validation remains open, stop before convergence. Otherwise, when the developer has authorized completion of the feature, run the central `speckit-implement` command for its final checks. Tell it that workers have completed the assigned tasks. Follow its checklist and hook requirements. Keep member edits with the workers.
+
+After implementation completes, invoke the installed `speckit-converge` in the central repository. Keep the local dependencies in place. Require both Crossrepo convergence hooks to run. Stop after the result. If the review adds tasks, handle them in a separate approved iteration. Never infer convergence from a verified increment.

@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Convergence, delivery, and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). Delivery and handoff remain planned.
 
 ## Install the development version
 
@@ -184,6 +184,20 @@ Restart any processes that cache the previous build. Run the planned browser cas
 For automated browser tests, add a verification-only member with `depends_on: [front, back]`. Point its path at the checkout that runs your browser tests. Put the noninteractive test command under `## Verification` in its task file. Include the member with `--check`. A failed check keeps the last wave's central tasks open.
 
 For manual validation, keep a separate task in the central checklist. Record the build, inputs, and expected and actual results there. If the agent cannot run the application, the task stays open until you confirm the result. The helper's `complete` field covers the selected worker tasks and automated checks only.
+
+## Check convergence before release
+
+1. Finish all increments and manual checks in the central checklist. Leave the local library installed in every consumer.
+2. Authorize the final implementation checks and convergence review in the central session. The iteration command runs `speckit-implement` for its completion checks and then invokes Spec Kit's `speckit-converge`. If you already finished the implementation checks, invoke `speckit-converge` directly.
+3. Check that the agent ran both mandatory hooks. Before the review, `speckit-crossrepo-before-converge` checks the central checklist and reruns the member and install checks without dispatch. After the review, `speckit-crossrepo-after-converge` checks the outcome and any open work.
+4. If Spec Kit appended findings, review their IDs and owners. Use `speckit-crossrepo-iterate` to assign the new member tasks. Keep the existing task files. After the fixes, repeat the affected validation and run convergence again.
+5. Require a clean Spec Kit assessment and a successful post-hook with `converged` set to true before starting the library review. If either hook failed or did not run, resolve the cause and repeat the full review.
+
+The post-hook compares the workspace, feature documents, assignments, and checks with the pre-hook's inputs. A clean outcome requires fresh verification of every participating member. The agent reports the native assessment and checks that validation covers the current code. Repeat the review after changes or a lost session.
+
+The final `verification/report.md` covers the last verification pass. It can show skipped dispatch for a member that completed a fix earlier. Check `verification/events.jsonl` and the member's dispatch log for that earlier run.
+
+Convergence satisfies one prerequisite for delivery. It grants no permission to commit, open a pull request, merge, or publish. Crossrepo does not control your Git host or registry.
 
 ## Run the local package sandbox
 

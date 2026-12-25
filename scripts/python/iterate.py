@@ -208,11 +208,33 @@ def select(args, step, tasks, workspace):
     return Selection(selected, owners, pending, waves, before_dispatch)
 
 
+def member_document(step, feature, member, paths):
+    name = member.id
+    reserved = {feature / filename for filename in ("spec.md", "plan.md", "tasks.md")}
+    path = paths[name]
+    require(
+        path.is_relative_to(feature)
+        and path.suffix == ".md"
+        and path not in reserved
+        and list(paths.values()).count(path) == 1,
+        f"Unsafe or shared task path for {name}.",
+    )
+    require(member.path.is_dir(), f"Missing checkout for {name}.")
+    require(path.is_file(), f"Prepare {path} with a ## Verification section.")
+    text = read(path)
+    require(step.tasks.is_marked_ready(text), f"{name} is on hold.")
+    commands = step.verification.parse_verification(text)
+    require(
+        text.count("## Verification") == 1 and commands,
+        f"Missing Verification commands in {path}.",
+    )
+    return text, commands
+
+
 def prepare(action, step, feature, workspace, tasks, selection):
     """Validate all assignments before writing the first wave to member files."""
     members = {m.id: m for m in workspace.members}
     paths = {m.id: (feature / m.tasks_file).resolve() for m in workspace.members}
-    reserved = {feature / filename for filename in ("spec.md", "plan.md", "tasks.md")}
     # Upstream ignores edges to unselected members. Omitting a verification
     # dependency can put the producer and consumers in the same wave.
     dependencies = {dep for n in selection.by_member for dep in members[n].depends_on}
@@ -231,22 +253,8 @@ def prepare(action, step, feature, workspace, tasks, selection):
     for name, ids in selection.by_member.items():
         member = members[name]
         path = paths[name]
-        require(
-            path.is_relative_to(feature)
-            and path.suffix == ".md"
-            and path not in reserved
-            and list(paths.values()).count(path) == 1,
-            f"Unsafe or shared task path for {name}.",
-        )
-        require(member.path.is_dir(), f"Missing checkout for {name}.")
-        require(path.is_file(), f"Prepare {path} with a ## Verification section.")
-        text = documents[name] = read(path)
-        require(step.tasks.is_marked_ready(text), f"{name} is on hold.")
-        commands = step.verification.parse_verification(text)
-        require(
-            text.count("## Verification") == 1 and commands,
-            f"Missing Verification commands in {path}.",
-        )
+        text, commands = member_document(step, feature, member, paths)
+        documents[name] = text
         existing = checklist(step, text)
         require(ids or not existing, f"{name} must be verification-only.")
         for key, item in existing.items():

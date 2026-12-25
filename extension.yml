@@ -25,6 +25,12 @@ provides:
     - name: speckit.crossrepo.iterate
       file: commands/speckit.crossrepo.iterate.md
       description: Assign and verify one increment from the central checklist.
+    - name: speckit.crossrepo.before-converge
+      file: commands/speckit.crossrepo.before-converge.md
+      description: Verify the full feature and its local dependencies before convergence.
+    - name: speckit.crossrepo.after-converge
+      file: commands/speckit.crossrepo.after-converge.md
+      description: Check the convergence outcome and identify work that blocks release.
 
   config:
     - name: crossrepo-config.yml
@@ -37,3 +43,11 @@ hooks:
     command: speckit.crossrepo.impact
     optional: false
     description: Review member responsibilities and shared rules before task generation.
+  before_converge:
+    command: speckit.crossrepo.before-converge
+    optional: false
+    description: Verify the cross-repository feature before convergence.
+  after_converge:
+    command: speckit.crossrepo.after-converge
+    optional: false
+    description: Verify the cross-repository feature after convergence.

@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R09 is done.** The [install check](README.md#verify-local-builds-before-consumer-work) blocked dispatch when one consumer still used the first build. After both consumers received the correction, the [browser trial](#r09-local-dependencies-and-validation) confirmed the expected frontend and API results.
+**R10 is done.** A fresh coordinator found a backend defect after all member checks passed. The [convergence hooks](#r10-convergence) blocked release until the backend correction and a clean second assessment. Both consumers kept the local library.
 
-Next, start R10 with a convergence finding that adds a central task after all member checks pass. Verify that the coordinator routes the finding to the responsible worker and keeps both consumers on the local library. An unresolved finding must block release.
+Next, start R11 with a disposable remote that advances between commit approval and the commit attempt. Test that the coordinator stops, preserves the work, and distinguishes permission to commit from permission to push or open a review.
 
 ## Milestones
 
@@ -33,7 +33,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R07 | Change impact and planning | R04 | Done | The plan accounts for the contract, backend, gateway, frontend, and mocks. Each agent receives the applicable rules. |
 | R08 | Iterative implementation | R06, R07 | Done | A failing consumer test can send the agent back to the library. Independent tasks can run in parallel. Recovery preserves completed work and approvals. |
 | R09 | Local dependencies and validation | R08 | Done | Both consumers use the revised local build after a second iteration. Tests and browser checks establish the result. |
-| R10 | Convergence | R09 | Planned | Convergence runs against the local library. Unresolved findings prevent the release process from starting. |
+| R10 | Convergence | R09 | Done | Convergence runs against the local library. Unresolved findings prevent the release process from starting. |
 
 ### Deliver and resume work
 
@@ -50,6 +50,24 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R10 convergence
+
+- [x] Verify the full central checklist, assignments, and local builds before the native assessment.
+- [x] Block release when the assessment appends work despite passing member checks.
+- [x] Route the finding through the iteration command and repeat convergence against the same local build.
+
+[Upstream recommends repeating convergence](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L650-L659) after implementation. [Spec Kit's command](https://github.com/github/spec-kit/blob/4ffb98d96e958f51492544e31a6edeee2f029cfd/templates/commands/converge.md#L60-L82) requires a previous `speckit-implement` pass. The coordinator runs the final implementation checks once the central checklist is complete. Spec Kit owns the assessment and appends any findings.
+
+The [pre-hook](commands/speckit.crossrepo.before-converge.md) and [post-hook](commands/speckit.crossrepo.after-converge.md) reuse upstream external verification without worker dispatch. The [helper](scripts/python/convergence.py) compares the feature artifacts, workspace, and member task files across the two hooks. It checks the full list of participating members, including the local install check. The agent supplies the native outcome and checks for changes to application code. The result applies to the current review in the current session.
+
+In the disposable trial, I introduced a regression after the implementation checks. The backend returned an empty label for an empty string. Both consumer tests covered two spaces and missed this case. A fresh Codex coordinator followed the installed `speckit-converge` command, inspected the code, and reproduced the defect. It appended `T004` for `FR-002` and invoked the post-hook. The hook reported the open ID and blocked release. The coordinator stopped without editing application code.
+
+I authorized the correction separately. The coordinator invoked the installed iteration command. Only the fake backend CLI worker ran. The coordinator repeated the implementation checks and native assessment. Both hooks verified the library, the two local installs, and both consumers. The central checklist stayed byte-for-byte unchanged during the second assessment.
+
+No person intervened. Independent checks confirmed the single worker call, unchanged tests, matching local builds, and expected adapter results for five inputs. The trial covered a command-line adapter change. Browser validation ran in R09. The coordinator enforces the release prerequisite. Git host controls and publication remain outside this milestone.
+
+The [regression tests](tests/test_convergence.py) cover open central and member tasks, held and omitted members, disabled hooks, changed review inputs, stale installs, and both native outcomes. `scripts/dev/check.sh all -q` passed lint, type checks, and 27 tests with Spec Kit 1.4.8. All 27 tests passed with the 1.5.1 CLI too.
 
 ## R09 local dependencies and validation
 
