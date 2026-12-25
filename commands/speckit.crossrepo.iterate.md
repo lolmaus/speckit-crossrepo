@@ -69,7 +69,7 @@ Inspect the reported workflow state, member logs under `verification/`, and work
 - For a member defect, give the responsible worker its failed check details and the corrective task. Keep unrelated assignments intact.
 - For a failed tool or interrupted run, verify the local effects first. Resume with `start` for the same selection. If the cause remains unclear, the fix exceeds approval, or a retry fails, stop and report the evidence.
 
-Report pending checks separately. Do not commit, push, publish, or open reviews as part of this command.
+Report pending checks separately. At a verified milestone, suggest a focused commit through `speckit-crossrepo-review`. Do not commit, push, publish, or open reviews as part of this command.
 
 ## Finish implementation
 

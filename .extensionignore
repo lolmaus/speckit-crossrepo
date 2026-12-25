@@ -14,6 +14,7 @@
 !/commands/speckit.crossrepo.iterate.md
 !/commands/speckit.crossrepo.before-converge.md
 !/commands/speckit.crossrepo.after-converge.md
+!/commands/speckit.crossrepo.review.md
 !/scripts/
 /scripts/*
 !/scripts/python/
@@ -22,6 +23,7 @@
 !/scripts/python/prepare.py
 !/scripts/python/iterate.py
 !/scripts/python/convergence.py
+!/scripts/python/review.py
 !/workflow/
 !/workflow/crossrepo/
 !/workflow/crossrepo/workflow.yml

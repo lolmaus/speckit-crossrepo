@@ -31,6 +31,9 @@ provides:
     - name: speckit.crossrepo.after-converge
       file: commands/speckit.crossrepo.after-converge.md
       description: Check the convergence outcome and identify work that blocks release.
+    - name: speckit.crossrepo.review
+      file: commands/speckit.crossrepo.review.md
+      description: Check feature branches, commit reviewed changes, and track pull requests.
 
   config:
     - name: crossrepo-config.yml

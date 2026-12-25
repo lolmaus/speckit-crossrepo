@@ -145,7 +145,7 @@ def inspect_checkout(path: Path, row: Checkout):
     compare_branch(path, row)
 
 
-def inspect_workspace() -> list[Checkout]:
+def workspace_checkouts() -> list[Checkout]:
     # Import the installed parser only after checking its pinned contents.
     import check
 
@@ -175,14 +175,19 @@ def inspect_workspace() -> list[Checkout]:
             continue
         rows.setdefault(root, Checkout(str(root))).members.extend(members)
 
-    for root, row in rows.items():
+    return list(rows.values())
+
+
+def inspect_workspace() -> list[Checkout]:
+    rows = workspace_checkouts()
+    for row in rows:
         if row.issues:
             continue
         try:
-            inspect_checkout(root, row)
+            inspect_checkout(Path(row.path), row)
         except GitError as exc:
             row.issues.append(str(exc))
-    return list(rows.values())
+    return rows
 
 
 def validate_branch(name: str):

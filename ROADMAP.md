@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R10 is done.** A fresh coordinator found a backend defect after all member checks passed. The [convergence hooks](#r10-convergence) blocked release until the backend correction and a clean second assessment. Both consumers kept the local library.
+**R11 is done.** The [review command](#r11-commits-and-reviews) checks live branches and separates commit, push, and review permissions. Both regression suites passed. The trial used local Git remotes and a simulated review host.
 
-Next, start R11 with a disposable remote that advances between commit approval and the commit attempt. Test that the coordinator stops, preserves the work, and distinguishes permission to commit from permission to push or open a review.
+Next, start R12 with a delayed publication in a test registry. Verify that both consumers keep the local library while the expected version is missing or the release tag points to the wrong commit.
 
 ## Milestones
 
@@ -39,7 +39,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
-| R11 | Commits and reviews | R06 | Planned | The agent checks remote changes, follows approval rules, and tracks pushes, reviews, checks, and merges. |
+| R11 | Commits and reviews | R06 | Done | The agent checks remote changes, follows approval rules, and tracks pushes, reviews, checks, and merges. |
 | R12 | Publication and upgrades | R10, R11 | Planned | Consumers wait for the expected release. They replace local overrides with the same published version and pass verification. |
 | R13 | Feature completion | R12 | Planned | Both consumer changes merge before the central review begins. The central merge completes the feature. |
 | R14 | Handoff and pickup | R08, R11 | Planned | A fresh session on another clone restores unfinished work and context. Only one session can claim the feature. |
@@ -50,6 +50,25 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R11 commits and reviews
+
+- [x] Stop when a remote advances after approval. Preserve staged and unstaged work.
+- [x] Separate commit and push permissions. Retry an unchanged commit after a hook failure.
+- [x] Recover a review after a timeout. Check feedback, approval, and CI before a separate merge.
+- [x] Run the regression suite on both CLIs.
+
+[Upstream's orchestrator](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md#L154-L161) suggests opening member pull requests after verification. The [central review command](commands/speckit.crossrepo.review.md) follows the project's delivery order and uses its Git host tools. It adapts the remote lookup and duplicate search from Spec Kit's `speckit.github.taskstoissues` command.
+
+The [Git helper](scripts/python/review.py) reuses the preparation command's checkout and remote checks. Spec Kit's `speckit.git.commit` inspects the diff and accepts a message file. Its automatic staging can include unrelated work. Crossrepo commits only the reviewed index. The agent checks permission for each action. The helper detects changes to the proposal between preview and execution.
+
+The [Git tests](tests/test_review.py) use disposable remotes. They cover changes to the remote feature branch and target, a changed index or message, and a failed commit hook. They also check shared checkouts, unrelated edits, push destinations, and the first push.
+
+I ran the installed command as the Codex coordinator with local Git remotes and a simulated review CLI. I supplied separate test permissions for the backend commit, push, review creation, and merge. The backend change left an unrelated file untouched. The CLI timed out after creating the review. A second lookup found the feedback and pending checks. The log showed one creation request.
+
+The review stayed open when the simulated reviewer approved the change but CI failed. Once CI passed, I checked the head, requested the merge, and verified the resulting target revision. No person intervened. This trial used the implementing agent. It did not exercise a live Git host, branch protection, or notifications. Review tracking lasts for the session. R14 covers transfer to another session.
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and 33 tests with Spec Kit 1.4.8. All 33 tests passed with the 1.5.1 CLI too. After clarifying the push and lookup instructions, I checked both installed skills and reran the six review tests on each CLI. All passed.
 
 ## R10 convergence
 

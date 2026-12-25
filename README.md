@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). Delivery and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews). Publication, feature completion, and handoff remain planned.
 
 ## Install the development version
 
@@ -198,6 +198,25 @@ The post-hook compares the workspace, feature documents, assignments, and checks
 The final `verification/report.md` covers the last verification pass. It can show skipped dispatch for a member that completed a fix earlier. Check `verification/events.jsonl` and the member's dispatch log for that earlier run.
 
 Convergence satisfies one prerequisite for delivery. It grants no permission to commit, open a pull request, merge, or publish. Crossrepo does not control your Git host or registry.
+
+## Manage commits and reviews
+
+1. Specify the permitted branches, commit rules, and approval requirements in your project instructions. Name the CLI or connector the agent can use for pull requests. Check for automatic commit hooks that could stage unrelated work.
+2. In the central session, ask `speckit-crossrepo-review` for status on the feature branch you prepared. Include any one-time `--base` override. The agent reports each checkout once, even if several members share it.
+3. Review the proposed paths, checks, and commit message. State which actions you authorize. For example, ask the agent to commit the staged library changes and push the branch. If you already require an immediate push, the agent follows that rule.
+4. After successful convergence, ask the agent to open the library pull request. Run the command again to refresh feedback, approvals, required checks, and merge status. Permission to create a review grants no permission to approve or merge it.
+
+To inspect Git state alone, run the helper from the central repository.
+
+```bash
+python3 -B .specify/extensions/crossrepo/scripts/python/review.py status --feature feat/123/new-widget
+```
+
+`commits` lists feature commits absent from the current target branch. `outgoing` lists commits that still need a push. For the first push, the helper uses the base branch's remote. It requires a single matching fetch and push URL.
+
+If the remote feature branch has advanced or diverged, inspect the reported revisions before continuing. The helper leaves the index and working tree intact. If a preview becomes stale, check the changes before retrying. Git cannot lock the remote during a local commit.
+
+The agent tracks pull requests in the current session through your Git host tools. If access fails, review status stays unknown. The Git helper makes no pull request or registry calls.
 
 ## Run the local package sandbox
 
