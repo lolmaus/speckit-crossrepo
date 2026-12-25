@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R13 is done.** The [finish command](#r13-feature-completion) kept the central artifacts unchanged while the backend review was pending. The disposable trial reported completion only after the central merge. All 38 tests passed on both CLIs.
+**R14 is done.** A fresh agent restored the feature in another clone and claimed it on the shared remote. Two competing pickups produced one winner. The [handoff trial](#r14-handoff-and-pickup) used disposable remotes.
 
-Next, start R14 with two disposable clones. Test transfer of unpushed commits, staged edits, unstaged edits, and new files without force pushes. Compare the [handoff options](docs/requirements.md#open-decisions) before choosing how to transfer work and coordinate pickup.
+Next, start R15 with an isolated copy of `lib-ai-speckit`, disposable remotes, and a test registry. Interrupt the workflow during implementation and again during delivery. Verify that a fresh session can resume each time.
 
 ## Milestones
 
@@ -42,7 +42,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R11 | Commits and reviews | R06 | Done | The agent checks remote changes, follows approval rules, and tracks pushes, reviews, checks, and merges. |
 | R12 | Publication and upgrades | R10, R11 | Done | Consumers wait for the expected release. They replace local overrides with the same published version and pass verification. |
 | R13 | Feature completion | R12 | Done | Both consumer changes merge before the central review begins. The central merge completes the feature. |
-| R14 | Handoff and pickup | R08, R11 | Planned | A fresh session on another clone restores unfinished work and context. Only one session can claim the feature. |
+| R14 | Handoff and pickup | R08, R11 | Done | A fresh session on another clone restores unfinished work and context. Only one session can claim the feature. |
 
 ### Validate and prepare for publication
 
@@ -50,6 +50,32 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R14 handoff and pickup
+
+- [x] Compare Git transfer options and test competing pushes from the same developer.
+- [x] Restore unpublished commits, staged edits, unstaged edits, deletions, and selected new files in fresh clones.
+- [x] Recover after a partial transfer or an interrupted restore. Block other sessions after a claim.
+- [x] Give a fresh agent the receiving workspace and branch without the sender's conversation.
+- [x] Run the regression suite on both CLIs.
+
+### Transfer decision
+
+[Upstream resumes a workflow run](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md#L139-L161) from local state. I installed three community examples on Spec Kit 1.4.8 and 1.5.1. [Utilities](https://github.com/mvanhorn/speckit-utils/blob/33bc3c14f1ae8b56d21daa2e044f76eb97526de8/commands/resume.md) reads feature artifacts to suggest the next step. [Orchestrator](https://github.com/Quratulain-bilal/spec-kit-orchestrator/blob/6aa6e14cc125fc779d0e03326cb920a0bdba94bc/commands/speckit.orchestrator.sync.md) records progress in JSON. [Worktrees](https://github.com/dango85/spec-kit-worktree-parallel/blob/68117b047e3e80f28aa1e0fb268dd61266141b83/commands/speckit.worktrees.create.md) isolates checkouts on one machine. None provided a transfer of local edits or a shared claim across machines.
+
+Git 2.43.0 lacked `git stash export`. Pushing a stash commit to a temporary branch and applying it with `--index` restored the edits. Creating that stash cleared the sender's worktree. A second trial used a temporary index and two commits on a separate branch. Both diffs survived and the sender's files stayed in place. Two clones then pushed competing claims. The remote accepted one fast-forward and rejected the other.
+
+The developer chose dedicated snapshot branches and a shared central branch for claims. This decision supersedes the reference team's practice of opening delivery reviews at handoff. The [helper](scripts/python/handoff.py) uses the upstream workspace parser and the preparation command's checkout grouping. The member snapshots preserve their own histories. The central record names the feature and handoff without listing member commit hashes.
+
+### Evidence and limits
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and all 43 tests with Spec Kit 1.4.8. All 43 tests also passed with Spec Kit 1.5.1.
+
+The [tests](tests/test_handoff.py) use disposable Git remotes. They cover a rejected push, unchanged retries, changed destinations, missing snapshots, remote advancement, unrelated work, and ignored file collisions. A failed checkout hook interrupts one restore. The next invocation recognizes the completed checkouts. Two sessions with the same Git identity race to claim one record. Only the winner can hand off again.
+
+I ran the [handoff](commands/speckit.crossrepo.handoff.md) with a staged plan, an unstaged specification, an untracked checklist, an unpublished library commit, a binary fixture, and a backend deletion. A fresh Codex agent followed [pickup](commands/speckit.crossrepo.pickup.md) in a second workspace. It restored the shared library checkout once, rebuilt the ignored dependency, checked its contents, and confirmed the remote claim. It reported T002 as the next task and stopped before running it. No person intervened during pickup.
+
+I compared the commit IDs, index trees, and binary diffs across all three checkouts. They matched. The selected new files matched byte for byte. An unrelated private file stayed behind. All delivery branches remained unpublished. The sender's guard rejected further work. Both clones ran on one machine. The guard relies on participating agents. Repository permissions, CI triggers, and recovery after losing an active claimant need project-specific review.
 
 ## R13 feature completion
 

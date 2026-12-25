@@ -17,6 +17,8 @@
 !/commands/speckit.crossrepo.review.md
 !/commands/speckit.crossrepo.release.md
 !/commands/speckit.crossrepo.finish.md
+!/commands/speckit.crossrepo.handoff.md
+!/commands/speckit.crossrepo.pickup.md
 !/scripts/
 /scripts/*
 !/scripts/python/
@@ -28,6 +30,7 @@
 !/scripts/python/review.py
 !/scripts/python/release.py
 !/scripts/python/finish.py
+!/scripts/python/handoff.py
 !/workflow/
 !/workflow/crossrepo/
 !/workflow/crossrepo/workflow.yml

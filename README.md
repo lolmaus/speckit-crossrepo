@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews), [upgrade consumers after publication](#upgrade-consumers-after-publication), and [finish the feature](#finish-the-feature). Handoff and pickup remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews), [upgrade consumers after publication](#upgrade-consumers-after-publication), and [finish the feature](#finish-the-feature). You can [transfer unfinished work](#hand-off-a-feature) to another session, computer, or developer.
 
 ## Install the development version
 
@@ -248,6 +248,28 @@ Check the source even when the version and build match. For example, a pnpm lock
 The [finish command](commands/speckit.crossrepo.finish.md) shows the Git checks for each stage. The agent supplies the reviewed head and merge revision from your Git host. These IDs can differ after a squash merge. If the host deletes the source branch, the agent still needs the merge record.
 
 If a check fails, inspect the reported checkout and preserve its changes. A member checkout with pending edits needs attention even if its review has merged. For an unchanged checkout, the helper expects the feature branch at the local base revision with no remote feature branch.
+
+## Hand off a feature
+
+Use the central session with the prepared feature branch checked out in every repository. Check that the team permits temporary branches and that pushes to them cannot trigger publication. Anyone with access to a repository can read the snapshots there. Review unpublished commits and tracked files for secrets before you authorize a transfer.
+
+1. Invoke `speckit-crossrepo-handoff` with the feature branch. Include any one-time `--base` override from setup. Stop workers and review the agent's note. It should explain the decisions, blockers, local installs, checks, delivery status, outstanding approvals, and next action.
+2. Check each repository in the preview. The snapshot includes unpushed commits and all staged and unstaged changes to tracked files. Select each new, untracked feature file explicitly. The [handoff command](commands/speckit.crossrepo.handoff.md) shows the file arguments. Leave ignored dependencies out and record how to restore them.
+3. Authorize the snapshot commits and pushes under your project rules. Crossrepo leaves the delivery branches, reviews, and sender's files in place. It uses a temporary Git index and writes snapshot commits with `git commit-tree`. Run any required local checks explicitly because this command does not run commit hooks.
+4. Wait for the agent to confirm the central handoff branch. Give the receiving developer the feature branch name, such as `feat/123/new-widget`. Stop work in the sending session. To resume on the same machine, use pickup too.
+
+Each checkout stores the staged and working versions on `crossrepo/snapshots/<handoff-id>`. The helper checks those branches before it publishes `<feature>/handoff.json` on the central `crossrepo/handoff/<feature-branch>` branch. The record includes the note, member groups, and ownership history through Git. Each member's snapshot preserves its own revision.
+
+If a transfer stops, inspect the reported repository and the central record. If the record is available, proceed to pickup. Otherwise resolve the failure and repeat the preview. An unchanged retry can reuse the snapshots. Crossrepo retains these branches. Keep them available for pickup and follow your team's retention policy.
+
+## Pick up a feature
+
+1. Start a fresh session in the central checkout. On another machine, install Crossrepo and prepare the same workspace members with their local bases tracking the intended remotes. Leave the handoff branch on the remote. It contains the recovery record.
+2. Invoke `speckit-crossrepo-pickup` with the original feature branch. Use the same base override as the sender. Review the [pickup preview](commands/speckit.crossrepo.pickup.md) and inspect the snapshots before accepting the restore. If a remote changed or the checkout has unrelated work, resolve the discrepancy first.
+3. Check the restored branch, staged diff, unstaged diff, and new files. The agent refreshes ignored dependencies using your project instructions. If interrupted, repeat pickup. The helper recognizes checkouts that already match.
+4. Confirm the next action and outstanding approvals. Wait for the remote claim before continuing. A second session can restore a local copy, but only one competing claim can advance the shared branch. If you lose the claim, leave your copy alone and stop.
+
+Ownership is cooperative. Crossrepo's feature commands instruct the agent to check the remote record with its session UUID. Use the same check in project instructions for work outside those commands. Manual Git operations remain possible. Claims do not expire. If a claimant becomes unavailable, coordinate recovery with the team before anyone resumes.
 
 ## Run the local package sandbox
 

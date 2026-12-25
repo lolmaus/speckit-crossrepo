@@ -94,6 +94,8 @@ Provide handoff and pickup skills that work at any point in the feature lifecycl
 
 Handoff must preserve unpushed commits and unfinished changes, including new files that belong to the feature. The receiving session must be able to recover the work without access to the original conversation or computer.
 
+Use dedicated snapshot branches to preserve the staged and unstaged versions separately. Keep the delivery branches and reviews unchanged. Each repository carries its own commit history. The central record identifies the shared snapshot without listing member commit hashes.
+
 The central feature artifacts must record enough information to recover the following state.
 
 | State | Information needed for pickup |
@@ -117,7 +119,7 @@ After handoff, the original agent must stop work on the feature. Even the origin
 5. Summarize where work stopped, what remains, and which actions need approval.
 6. Publish the claim to the shared remote and confirm that it succeeded before continuing feature work.
 
-Two sessions that attempt pickup at the same time must not both proceed. The guard must distinguish two sessions run by the same developer on different computers. A cooperative check by participating agents is sufficient. The extension need not prevent manual Git operations.
+Two sessions that attempt pickup at the same time must not both proceed. Publish competing claims to a shared central handoff branch. The guard must distinguish two sessions run by the same developer on different computers. A cooperative check by participating agents is sufficient. The extension need not prevent manual Git operations.
 
 ## Further needs identified in the reference project
 
@@ -137,8 +139,5 @@ The reference team's other conventions include explicit approval for commits and
 ## Open decisions
 
 - How should the extension preserve short iterations while reusing upstream task distribution and agent dispatch?
-- How should a handoff transfer unfinished changes when the team forbids force pushes? Options include temporary branches, exported Git stashes, and archives.
-- How should pickup identify the intended revision when the team avoids recording member commit hashes centrally?
-- The team's current handoff procedure opens pull requests for unfinished work. How should that rule coexist with the required order for convergence and publication?
-- How should agents claim a feature, detect concurrent claims, and recover from an interrupted pickup?
+- How should the team recover ownership if a session becomes unavailable after it has claimed a feature?
 - Which team rules need explicit extension support beyond existing Spec Kit commands, constitutions, and verification checks?

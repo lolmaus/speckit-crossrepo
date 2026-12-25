@@ -41,6 +41,13 @@ provides:
       file: commands/speckit.crossrepo.finish.md
       description: Verify member merges, finalize the central artifacts, and confirm the central merge.
 
+    - name: speckit.crossrepo.handoff
+      file: commands/speckit.crossrepo.handoff.md
+      description: Save unfinished work on dedicated branches and stop the current session.
+    - name: speckit.crossrepo.pickup
+      file: commands/speckit.crossrepo.pickup.md
+      description: Restore a feature and claim it for this session.
+
   config:
     - name: crossrepo-config.yml
       template: config-template.yml

@@ -8,6 +8,8 @@ scripts:
 
 # Review the impact across repositories
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Run after Spec Kit writes the plan. Work from the central repository. Edit only the active feature's `plan.md`. Leave task files, member code, and workspace settings unchanged. Do not start implementation or dispatch workers.
 
 ## Load the feature and workspace

@@ -8,6 +8,8 @@ scripts:
 
 # Check the feature before convergence
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Run as the mandatory `before_converge` hook in the central repository. Keep review and release on hold. Discard any previous convergence result.
 
 1. Run `{SCRIPT}`. Use the returned `FEATURE_DIR`. Confirm that `speckit-implement` finished its completion checks for this checklist. If it has not, stop before the assessment.

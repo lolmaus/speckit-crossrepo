@@ -4,6 +4,8 @@ description: Check the feature branches, commit reviewed changes, and track pull
 
 # Manage commits and reviews
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Work from the central repository. Start with status. Follow the central and member instructions for permitted branches, checks, messages, approvals, and Git host access.
 
 ## User input

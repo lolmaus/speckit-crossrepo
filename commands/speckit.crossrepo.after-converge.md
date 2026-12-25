@@ -4,6 +4,8 @@ description: Check the native convergence result and route outstanding findings 
 
 # Check the convergence result
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Run as the mandatory `after_converge` hook in the same central session. Keep the local dependencies installed. Treat the core command's recommendation to open a review as provisional.
 
 1. Require the current `speckit-converge` outcome and the successful pre-hook result for this invocation. If either is missing or uncertain, block release and repeat the full review.

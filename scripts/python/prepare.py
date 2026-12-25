@@ -43,12 +43,17 @@ class GitError(Exception):
     pass
 
 
-def git(path: Path, *args: str, error: str = "git-error") -> str:
+def git(
+    path: Path, *args: str, error: str = "git-error", index: str | None = None
+) -> str:
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    if index:
+        env["GIT_INDEX_FILE"] = index
     try:
         result = subprocess.run(
             ["git", "--no-optional-locks", *args],
             cwd=path,
-            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+            env=env,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=60,

@@ -4,6 +4,8 @@ description: Check library publication and verify the published dependency in ea
 
 # Replace local installs after publication
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Run from the central repository for one package. Follow the project instructions for release commands, checks, and permissions.
 
 ## User input

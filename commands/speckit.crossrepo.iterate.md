@@ -8,6 +8,8 @@ scripts:
 
 # Implement one increment
 
+Before working on a prepared feature, run `python3 -B .specify/extensions/crossrepo/scripts/python/handoff.py guard --branch "$BRANCH" --session "$SESSION"`. Use the feature branch and repeat any setup `--base` override. Use this session's UUID or generate one once. Never copy a claim ID from another session. On failure, stop and report the ownership or access issue.
+
 Run `{SCRIPT}` in the central repository. Stop on failure.
 
 ## User input

@@ -47,7 +47,7 @@ done
 "$SPECIFY_BIN" workflow add "$src/workflow/crossrepo" --dev
 "$SPECIFY_BIN" extension add "$src" --dev --force
 extension=.specify/extensions/crossrepo
-for file in upstream.json extension.yml commands/speckit.crossrepo.{check,prepare,impact,iterate,before-converge,after-converge,review,release,finish}.md scripts/python/{check,prepare,iterate,convergence,review,release,finish}.py workflow/crossrepo/workflow.yml; do
+for file in upstream.json extension.yml commands/speckit.crossrepo.{check,prepare,impact,iterate,before-converge,after-converge,review,release,finish,handoff,pickup}.md scripts/python/{check,prepare,iterate,convergence,review,release,finish,handoff}.py workflow/crossrepo/workflow.yml; do
   cmp "$src/$file" "$extension/$file"
 done
 python3 "$extension/scripts/python/check.py"
