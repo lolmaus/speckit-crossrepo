@@ -157,6 +157,7 @@ class Selection:
     owners: dict[str, str]
     pending: set[str]
     waves: list[list[str]]
+    before_dispatch: list[str]
 
     @property
     def wave(self):
@@ -196,7 +197,15 @@ def select(args, step, tasks, workspace):
             len({members[n].path for n in wave}) == len(wave),
             "Do not launch parallel workers in the same checkout.",
         )
-    return Selection(selected, owners, pending, waves)
+    # A verification-only dependency must pass before any worker in this wave
+    # can receive a task. Other checks (for example browser tests) can wait.
+    required = set(waves[0]) if waves else set()
+    for group in reversed(order):
+        for name in group:
+            if name in required:
+                required.update(members[name].depends_on)
+    before_dispatch = [name for name in args.check if name in required]
+    return Selection(selected, owners, pending, waves, before_dispatch)
 
 
 def prepare(action, step, feature, workspace, tasks, selection):
@@ -204,6 +213,18 @@ def prepare(action, step, feature, workspace, tasks, selection):
     members = {m.id: m for m in workspace.members}
     paths = {m.id: (feature / m.tasks_file).resolve() for m in workspace.members}
     reserved = {feature / filename for filename in ("spec.md", "plan.md", "tasks.md")}
+    # Upstream ignores edges to unselected members. Omitting a verification
+    # dependency can put the producer and consumers in the same wave.
+    dependencies = {dep for n in selection.by_member for dep in members[n].depends_on}
+    for name in sorted(dependencies - selection.by_member.keys()):
+        path = paths[name]
+        if path.is_relative_to(feature) and path.is_file():
+            text = read(path)
+            require(
+                step.tasks.has_task_checkboxes(text)
+                or step.verification.parse_verification(text) is None,
+                f"Include the prerequisite with --check {name}.",
+            )
     documents = {}
     updates = {}
     scope = {}
@@ -293,7 +314,13 @@ def iterate(args, step):
     # Keep the reviewed assignments and checks stable across progress and retries.
     signature = json.dumps([str(feature), scope], sort_keys=True).encode()
     approval = hashlib.sha256(signature).hexdigest()
-    result = dict(feature=str(feature), wave=wave, approval=approval, complete=not wave)
+    result = dict(
+        feature=str(feature),
+        wave=wave,
+        before_dispatch=selection.before_dispatch,
+        approval=approval,
+        complete=not wave,
+    )
     if args.action == "preview":
         return dict(result, selection=scope, waves=selection.waves)
     if not wave:
@@ -302,6 +329,8 @@ def iterate(args, step):
         args.approved == approval,
         "Missing or stale approval. Review the preview before proceeding.",
     )
+    if selection.before_dispatch and args.action in ("start", "cli"):
+        workflow(feature, selection.before_dispatch)
     for name, content in updates.items():
         paths[name].write_bytes(content.encode())
     if args.action == "start":
@@ -312,8 +341,9 @@ def iterate(args, step):
         for n, ids in selection.by_member.items()
         if ids and (n in wave or not selection.pending.intersection(ids))
     ]
-    if len(selection.waves) == 1:
-        reached.extend(args.check)
+    reached.extend(
+        args.check if len(selection.waves) == 1 else selection.before_dispatch
+    )
     if args.action == "cli":
         output = workflow(feature, wave, dispatch="cli")
     if args.action != "cli" or set(reached) != set(wave):

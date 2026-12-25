@@ -98,11 +98,29 @@ def test_correct_library_and_resume_consumers(tmp_path, monkeypatch):
     selection = {"lib": ["T001"], "front": ["T002"], "back": ["T003"]}
     for name in selection:
         (feature / f"tasks/{name}.md").write_text(CHECKS)
+    manifest = central / ".specify/workspace.yml"
+    data = yaml.safe_load(manifest.read_text())
+    for member in data["members"][1:]:
+        member["depends_on"] = ["installed"]
+    data["members"].append({"id": "installed", "path": "../lib", "depends_on": ["lib"]})
+    manifest.write_text(yaml.safe_dump(data))
+    (feature / "tasks/installed.md").write_text(
+        "## Verification\n\n"
+        "- frontend: `cmp index.cjs ../front/node_modules/@demo/contract/index.cjs`\n"
+        "- backend: `cmp index.cjs ../back/node_modules/@demo/contract/index.cjs`\n"
+    )
+    assert "--check installed" in invoke(central, "preview", selection, ok=False)
+    selection["installed"] = []
     approval = invoke(central, "preview", selection)["approval"]
     result = invoke(central, "cli", selection, approval=approval)
     assert result["closed"] == ["T001"]
     assert calls(tmp_path) == ["lib"]
     assert (feature / "tasks/front.md").read_text() == CHECKS
+    assert "installed" in invoke(
+        central, "start", selection, ok=False, approval=approval
+    )
+    assert (feature / "tasks/front.md").read_text() == CHECKS
+    assert invoke(central, "preview", selection)["before_dispatch"] == ["installed"]
     assert refresh(tmp_path, pack(tmp_path, "first"), "front", "back") == []
     assert "failed" in invoke(central, "cli", selection, ok=False, approval=approval)
     assert sorted(calls(tmp_path)[1:]) == ["back", "front"]
@@ -121,6 +139,11 @@ def test_correct_library_and_resume_consumers(tmp_path, monkeypatch):
     assert invoke(central, "cli", selection, approval=approval)["closed"] == ["T005"]
     fixed = pack(tmp_path, "second")
     assert refresh(tmp_path, fixed, "front") == ["back"]
+    for action in ("start", "cli"):
+        error = invoke(central, action, selection, ok=False, approval=approval)
+        assert "'installed': 'failed'" in error
+        assert calls(tmp_path)[3:] == ["lib"]
+    assert "backend" in (feature / "verification/installed.log").read_text()
     assert "failed" in invoke(central, "verify", selection, ok=False, approval=approval)
     assert "[ ] T002" in root.read_text() and "[ ] T003" in root.read_text()
     assert refresh(tmp_path, fixed, "back") == []
@@ -129,7 +152,7 @@ def test_correct_library_and_resume_consumers(tmp_path, monkeypatch):
     assert result["complete"] and sorted(result["closed"]) == ["T002", "T003"]
     assert set(result["verification"]) == set(selection)
     assert root.read_text().count("[X]") == 4 and "[ ] T004" in root.read_text()
-    for name in selection:
+    for name in ("lib", "front", "back"):
         text = (feature / f"tasks/{name}.md").read_text()
         assert "T004" not in text and text.endswith(CHECKS)
         assert text.count("## Phase 3") == 1
@@ -170,3 +193,47 @@ def test_verification_member_and_interrupted_assignment(tmp_path):
     assert invoke(central, "verify", selection, approval=approval)["complete"]
     assert root.read_text() == "- [X] T001 Check service.\n- [ ] T002 Later.\n"
     assert not (tmp_path / "calls").exists()
+
+
+def test_refresh_covers_an_importer_without_worker_tasks(tmp_path):
+    central, feature = workspace(tmp_path, "lib", "front", "back")
+    manifest = central / ".specify/workspace.yml"
+    data = yaml.safe_load(manifest.read_text())
+    data["members"][1]["depends_on"] = ["installed"]
+    data["members"].extend(
+        [
+            {"id": "installed", "path": "../lib", "depends_on": ["lib"]},
+            {"id": "integration", "path": "../front", "depends_on": ["front", "back"]},
+        ]
+    )
+    manifest.write_text(yaml.safe_dump(data))
+    root = feature / "tasks.md"
+    root.write_text(
+        "- [ ] T001 Render the new field.\n- [ ] T002 Check the page manually.\n"
+    )
+    for member in ("lib", "front", "back"):
+        (tmp_path / member / "field").write_text("current")
+    (feature / "tasks/installed.md").write_text(
+        "## Verification\n\n- `cmp field ../front/field`\n- `cmp field ../back/field`\n"
+    )
+    (feature / "tasks/front.md").write_text("## Verification\n\n- `test -s field`\n")
+    (feature / "tasks/integration.md").write_text(
+        "## Verification\n\n- `test -f ready`\n"
+    )
+    selection = {"front": ["T001"], "installed": [], "integration": []}
+    preview = invoke(central, "preview", selection)
+    assert preview["before_dispatch"] == ["installed"]
+    approval = preview["approval"]
+    (tmp_path / "back/field").write_text("stale")
+    assert "installed" in invoke(central, "cli", selection, ok=False, approval=approval)
+    assert not (tmp_path / "calls").exists()
+    (tmp_path / "back/field").write_text("current")
+    assert "integration" in invoke(
+        central, "cli", selection, ok=False, approval=approval
+    )
+    assert "[ ] T001" in root.read_text()
+    (tmp_path / "front/ready").touch()
+    result = invoke(central, "verify", selection, approval=approval)
+    assert result["closed"] == ["T001"]
+    assert calls(tmp_path) == ["front"]
+    assert "[ ] T002" in root.read_text()

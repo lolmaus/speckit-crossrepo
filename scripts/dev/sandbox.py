@@ -5,13 +5,23 @@ import argparse
 import json
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
-from scripts.dev.workspace import ROOT, calls, run, sandbox_env, workflow, workspace
+from scripts.dev.workspace import (
+    FIXTURES,
+    ROOT,
+    calls,
+    run,
+    sandbox_env,
+    workflow,
+    workspace,
+)
 
 
 def prepare_packages(root):
+    shutil.copyfile(FIXTURES / "profile.cjs", root / "profile.cjs")
     for name in ("lib", "front", "back"):
         if name == "lib":
             package: dict[str, object] = {

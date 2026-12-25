@@ -37,6 +37,7 @@ def test_local_package_iteration(tmp_path):
     assert str(out / "evidence.json") in output
     evidence = json.loads((out / "evidence.json").read_text())
     assert evidence == json.loads(GOLDEN.read_text())
+    run(out, "node", "--check", "profile.cjs")
     for name in ("central", "lib", "front", "back"):
         repo = out / name
         assert Path(run(repo, "git", "rev-parse", "--show-toplevel").strip()) == repo

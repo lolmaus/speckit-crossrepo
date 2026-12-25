@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R08 is done.** The [iteration command](README.md#implement-one-increment) assigns one increment from the central checklist. A fresh coordinator returned to the library after both consumer checks failed. [The R08 trial](#r08-iterative-implementation) left the second story untouched.
+**R09 is done.** The [install check](README.md#verify-local-builds-before-consumer-work) blocked dispatch when one consumer still used the first build. After both consumers received the correction, the [browser trial](#r09-local-dependencies-and-validation) confirmed the expected frontend and API results.
 
-Next, start R09 with two local builds at the same version. Leave one consumer on the first build. Test that the coordinator detects the stale copy before dispatch. Add a browser check that exercises both consumers after the second refresh.
+Next, start R10 with a convergence finding that adds a central task after all member checks pass. Verify that the coordinator routes the finding to the responsible worker and keeps both consumers on the local library. An unresolved finding must block release.
 
 ## Milestones
 
@@ -32,7 +32,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | R06 | Feature branches | R05 | Done | All repositories start on the intended branches from current bases. A name collision stops setup before branch creation. |
 | R07 | Change impact and planning | R04 | Done | The plan accounts for the contract, backend, gateway, frontend, and mocks. Each agent receives the applicable rules. |
 | R08 | Iterative implementation | R06, R07 | Done | A failing consumer test can send the agent back to the library. Independent tasks can run in parallel. Recovery preserves completed work and approvals. |
-| R09 | Local dependencies and validation | R08 | Planned | Both consumers use the revised local build after a second iteration. Tests and browser checks establish the result. |
+| R09 | Local dependencies and validation | R08 | Done | Both consumers use the revised local build after a second iteration. Tests and browser checks establish the result. |
 | R10 | Convergence | R09 | Planned | Convergence runs against the local library. Unresolved findings prevent the release process from starting. |
 
 ### Deliver and resume work
@@ -50,6 +50,24 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R09 local dependencies and validation
+
+- [x] Reject missing and stale local installs before dispatch in both worker modes.
+- [x] Check a consumer without an implementation task. Keep manual validation open when automated checks pass.
+- [x] Compare the browser and API results before and after the second refresh.
+
+The [iteration helper](scripts/python/iterate.py) uses [upstream verification-only members](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L481-L502) and the existing dependency order. R08 deferred all such checks until the last wave. R09 runs prerequisites before handing out assignments and repeats them during verification. The project supplies refresh commands and evidence for each install. The extension requires no package manager or browser driver.
+
+The [regression tests](tests/test_iterate.py) first reproduced dispatch with both packages missing. Omitting the install check from the selection also put the producer and consumers in the same wave. The helper now rejects an omitted direct dependency with a verification-only task file. Projects must still declare the dependency and supply the checks.
+
+This Codex session followed the installed command with fake CLI workers in four disposable repositories. Both builds of `@demo/contract` reported `0.0.1`. After the first refresh, the [browser fixture](tests/fixtures/profile.cjs) and the API returned `Ana` for a padded name and an empty string for two spaces. Both consumer tests failed.
+
+After the library correction, I deliberately updated only the frontend. The install check identified the stale backend and stopped dispatch. I installed the same corrected archive there and retried with the existing approval. The installed files matched the producer byte for byte. All three member checks passed without another worker launch.
+
+After restart, the browser and API returned `Ana` and `Guest` for the same inputs. I recorded the result in the manual task and left the next story open. No person intervened. The test application needed permission to listen on loopback. The browser trial ran separately from pytest. The suite checks the fixture syntax and the workflow's response to a failing integration command.
+
+`scripts/dev/check.sh all -q` passed lint, type checks, and 25 tests with Spec Kit 1.4.8. All 25 tests passed with the 1.5.1 CLI too.
 
 ## R08 iterative implementation
 

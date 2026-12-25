@@ -23,11 +23,11 @@ Read `spec.md`, `plan.md`, and the complete `tasks.md` in the returned `FEATURE_
 1. Select the smallest independently testable group of task IDs. Keep later work in the central checklist. Resolve earlier prerequisites first. Keep central work with the coordinator. Ask about ambiguous ownership or scope before assigning anything.
 2. Present the implementation plan for review. Check the current branches and run `git status --porcelain` in every checkout. Allow only known feature changes. Pause for a decision on unrelated work or unexpected branches. Repeat this check before the first code edit and after an interruption.
 3. For each selected member, use its `tasks_file` in `.specify/workspace.yml`, defaulting to `tasks/<id>.md` under the feature. Preserve existing assignments, holds, and checks. For a new file, add the member ID, shared context, paths to applicable instructions and skills, and one `## Verification` section. Leave checkbox assignment to the script.
-4. Check that the commands under that heading cover the selected work. Append any missing noninteractive checks as bullets in the form ``- test: `npm test` ``. The workflow runs each check in the member root. Derive the commands from project tooling. Stop if checks are unknown. Use a separate verification-only member for final cross-repository checks where the plan requires one.
+4. Include the project's type checks and tests under that heading. Append missing noninteractive checks as bullets in the form ``- test: `npm test` ``. The workflow runs each check in the member root. Stop if checks are unknown. For shared packages or visible changes, follow [Plan validation](#plan-validation).
 5. Preview the selection with the installed helper. Replace the example paths, member IDs, and task IDs. Include all selected owners throughout the increment, including those already verified.
 
 ```bash
-python3 .specify/extensions/crossrepo/scripts/python/iterate.py preview --feature specs/001-demo --repo lib T001 --repo front T002 --repo back T003
+python3 .specify/extensions/crossrepo/scripts/python/iterate.py preview --feature specs/001-demo --repo lib T001 --repo front T002 --repo back T003 --check installed
 ```
 
 Add `--check <id>` for each verification-only member. Review the selected tasks, checks, and dependency waves. The returned `approval` identifies this selection. It grants no permission.
@@ -36,11 +36,18 @@ The helper supplies `approve` to both local workflow gates. Before proceeding, c
 
 Keep the approved selection and value in session context. Reuse approval for unchanged work across retries. If scope changes, review the difference and obtain any additional authorization the project requires.
 
+## Plan validation
+
+- For a local package, use a verification-only member such as `installed`. It must depend on the producer. Each importing worker must depend on that check. Confirm these dependencies in the workspace before dispatch. If setup is missing, propose the required changes for review.
+- In the check's task file, use one named command per importing consumer. Include consumers without code changes. Compare the resolved local build with the intended output. Check file contents or a build digest because two builds can share a version. Keep install commands separate from checks.
+- Put automated browser checks in a separate verification-only member that depends on the applications under test. Include it with `--check`. Leave verification-only files free of checkboxes.
+- For a manual browser check, keep an open task in the central checklist. Exclude it from worker assignments. Record the steps and expected results in the feature.
+
 ## Run one wave at a time
 
-Repeat the following steps until `complete` is true. Stop there even if the checklist contains other work.
+Repeat the following steps until `complete` is true. Then [validate the application](#validate-the-application). Leave later increments untouched.
 
-1. Before a consumer wave, refresh the producer's local build in every importing consumer. Use the project's instructions and verify the installed copies. Stop on any stale copy. Keep the local build through convergence.
+1. After each producer change, run the project's build and local refresh commands in their specified directories. Refresh every importing consumer, even if its worker finished earlier. Restart processes that cache the old build. Keep the local build through convergence. Before dispatching workers that import the package, repeat the preview and confirm that `before_dispatch` lists the install check.
 2. Repeat the preview command with `start` in place of `preview`. Append `--approved <value>` using the reviewed value.
 3. Follow upstream's external dispatch procedure. Launch a separate host subagent for each returned worker. Run independent assignments in the same wave in parallel. Give each worker only its checkout, feature path, task file, governance bundle, relevant instructions, and any failed precheck details. Set `SPECIFY_FEATURE_DIRECTORY` to the absolute feature path and `SPECIFY_FEATURE_NO_PERSIST=1` for worker commands.
 4. Have each worker follow its installed `speckit-multirepo-implement` instructions noninteractively with `tasks_file` and `governance` as arguments. Limit edits to its checkout and its assigned checkbox marks. Forbid changes to checks, the central checklist, and other members. Require a report of contract problems. Never dispatch a worker the helper omitted.
@@ -48,12 +55,18 @@ Repeat the following steps until `complete` is true. Stop there even if the chec
 
 If the developer selected headless CLI workers, replace steps 2 through 5 with one `cli` call using the same arguments. Never switch modes after a failure without checking the effects of the previous run.
 
+## Validate the application
+
+Inspect the feature's `verification/report.md` and member logs. Require the expected checks to pass. If a local copy is missing or stale, inspect the install log, correct the refresh, and repeat the same approved operation.
+
+Run the planned browser cases after each increment and correction. For automated checks, inspect the browser results from the workflow. For manual checks, record the inputs, expected and actual results, and build evidence in the central task. Close that task only after observing success or receiving the developer's confirmation. If the application is unavailable, keep the task open and ask the developer to run the outstanding cases. Report validation as pending.
+
 ## Recover from failure
 
-Inspect the reported workflow state, member logs under `verification/`, and working trees. Preserve completed tasks, checked member assignments, and applicable approvals. Do not mark the central tasks by hand or weaken checks.
+Inspect the reported workflow state, member logs under `verification/`, and working trees. Preserve completed tasks, checked member assignments, and applicable approvals. Do not mark worker tasks by hand or weaken checks.
 
 - For a producer defect, add a focused corrective task with a fresh ID to the same increment in the central checklist. Include it in the producer's `--repo` group. Preview the revised selection and run the producer first. Refresh every consumer again. The upstream precheck skips completed workers whose checks now pass.
 - For a member defect, give the responsible worker its failed check details and the corrective task. Keep unrelated assignments intact.
 - For a failed tool or interrupted run, verify the local effects first. Resume with `start` for the same selection. If the cause remains unclear, the fix exceeds approval, or a retry fails, stop and report the evidence.
 
-Report pending manual or browser checks separately. If the application is unavailable, ask the developer to validate the outstanding cases. A verified increment does not establish convergence. Do not commit, push, publish, or open reviews as part of this command.
+Report pending checks separately. A verified increment does not establish convergence. Do not commit, push, publish, or open reviews as part of this command.

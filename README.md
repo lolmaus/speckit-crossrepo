@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). Projects supply their own local package refresh commands. Browser validation, delivery, and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Convergence, delivery, and handoff remain planned.
 
 ## Install the development version
 
@@ -137,13 +137,53 @@ Keep the development environment active. The coordinator needs `specify` on the 
 
 1. Run `speckit-tasks` in the central repository. Keep the full checklist in the feature's `tasks.md`.
 2. Invoke `speckit-crossrepo-iterate` with the story or task IDs to implement. For the [example checklist](tests/fixtures/display-names.md), request the first story only. The coordinator proposes `T001` for the library and `T002` and `T003` for the two consumers.
-3. Review the branches, assignments, dependency order, and verification commands. Specify how to refresh and check each local install. Choose a host with subagents or request upstream's headless CLI workers.
+3. Review the branches, assignments, dependency order, and verification commands. For a shared package, [set up the install check](#verify-local-builds-before-consumer-work). Choose a host with subagents or request upstream's headless CLI workers.
 4. Authorize the local work under your project rules. The helper supplies both workflow approvals for dispatch and report acceptance. If you require a separate decision on each report, stop at the preview.
 5. Inspect the central checklist and the feature's `verification/report.md`. The coordinator closes tasks only after the workers mark their assignments complete and the checks pass. Review any manual checks separately.
 
 The coordinator sends one dependency wave at a time. In the example, both consumers can work in parallel after the first refresh. If a consumer exposes a library defect, the coordinator adds a corrective task to the library and repeats the refresh. Completed workers with passing checks can skip another dispatch. The second story stays open.
 
 The preview's `approval` value detects changes to the selection and checks. The coordinator tracks the developer's permission in the current session. An unchanged retry can reuse that permission. The command makes no commits or releases.
+
+## Verify local builds before consumer work
+
+1. In the project instructions, give the commands to build the package and refresh every local install. List the working directory for each command. Include importers that need no source changes.
+2. In `.specify/workspace.yml`, add a verification-only member. Make it depend on the producer. Make each importing worker depend on the check. Keep any other dependencies.
+
+   ```yaml
+   members:
+     - id: lib
+       path: ../lib
+     - id: installed
+       path: ../lib
+       depends_on: [lib]
+     - id: front
+       path: ../front
+       depends_on: [installed]
+     - id: back
+       path: ../back
+       depends_on: [installed]
+   ```
+
+3. In the feature's `tasks/installed.md`, list one check per install. Omit task checkboxes. The example package exports one file. For a compiled package, compare the resolved build outputs or their digests.
+
+   ```markdown
+   ## Verification
+
+   - frontend: `cmp index.cjs ../front/node_modules/@demo/contract/index.cjs`
+   - backend: `cmp index.cjs ../back/node_modules/@demo/contract/index.cjs`
+   ```
+
+4. Include `--check installed` in the helper's selection throughout the increment. After the producer passes, the coordinator refreshes both installs. Check that the next preview lists `installed` in `before_dispatch`.
+5. If either comparison fails, inspect `verification/installed.log` in the feature. Correct the stale install and retry. Crossrepo runs the check before it assigns consumer work and again during verification. The upstream step runs the commands in the library checkout without launching a worker there.
+
+## Validate the application
+
+Restart any processes that cache the previous build. Run the planned browser cases after each correction. Check the visible output against the API response.
+
+For automated browser tests, add a verification-only member with `depends_on: [front, back]`. Point its path at the checkout that runs your browser tests. Put the noninteractive test command under `## Verification` in its task file. Include the member with `--check`. A failed check keeps the last wave's central tasks open.
+
+For manual validation, keep a separate task in the central checklist. Record the build, inputs, and expected and actual results there. If the agent cannot run the application, the task stays open until you confirm the result. The helper's `complete` field covers the selected worker tasks and automated checks only.
 
 ## Run the local package sandbox
 
@@ -165,6 +205,8 @@ The sandbox uses the real Spec Kit CLI, fake workers, and two local builds of `@
 
 Inspect `evidence.json` in the workspace for the worker calls, verification results, and remaining tasks. The central checklist at `central/specs/001-demo/tasks.md` leaves `T004` open for the next increment. To repeat a member check, run `node check.cjs` in `lib`, `front`, or `back`.
 
+To check the corrected build in a browser, run `node profile.cjs` from the generated workspace root. Open the printed loopback address. Enter ` Ana ` with a space on each side and select **Show profile**. Both outputs should show `"Ana"`. Enter two spaces and submit again. Both outputs should show `"Guest"`. Press Ctrl+C in the terminal to stop the application.
+
 ## Run the regression tests
 
 From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses Node.js and pnpm for a local package trial. It creates temporary repositories and uses fake workers. The tests exercise the real Spec Kit CLI, including upstream's `s3` and `lambda` example. The package trial uses offline installs and never publishes a package.
@@ -183,5 +225,7 @@ Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuin
 The impact review borrows the evidence checks from his [domain command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.domain.md) and ownership rules from his [task command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md). Crossrepo applies them during planning and keeps the central checklist intact.
 
 The Crossrepo workflow adapts his [implementation workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/workflow/multirepo/workflow.yml) and [subagent procedure](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md). Crossrepo selects the current assignments and updates the central checkboxes. The upstream step computes dependency waves, prepares worker guidance, checks completed work, and verifies the results.
+
+Crossrepo reuses [upstream verification-only members](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L481-L502) for local installs and browser tests. It checks prerequisites before handing assignments to workers.
 
 [Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).
