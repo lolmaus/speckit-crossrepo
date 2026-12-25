@@ -49,6 +49,16 @@ The installer fetches the commit in `upstream.json` from GitHub. To use a local 
 
 The central installation omits the upstream command pack. Its `after_tasks` hook replaces the complete feature checklist with a status table. If that hook is active, installation stops before changing the project. Resolve the conflict before retrying.
 
+If your formatter rewrites YAML, exclude the following installed files under `.specify/workflows/`. Crossrepo checks their exact contents. Even a change to the quote style fails the check.
+
+- `crossrepo/workflow.yml`
+- `multirepo/workflow.yml`
+- `multirepo-bootstrap/workflow.yml`
+- `multirepo-check/workflow.yml`
+- `steps/multirepo-implement/step.yml`
+
+Format your own `.specify/workspace.yml` before you start a feature. After installation, check the governance section in each member's `AGENTS.md` against its Markdown rules. If your formatter scans untracked files, keep generated reports under the feature's `verification/` directory out of the source checks.
+
 ## Check the workspace
 
 In the central repository, invoke `speckit-crossrepo-check` in your agent. Keep the environment active so that `python3` can import PyYAML and `specify` is on the path.
@@ -266,8 +276,9 @@ If a transfer stops, inspect the reported repository and the central record. If 
 
 1. Start a fresh session in the central checkout. On another machine, install Crossrepo and prepare the same workspace members with their local bases tracking the intended remotes. Leave the handoff branch on the remote. It contains the recovery record.
 2. Invoke `speckit-crossrepo-pickup` with the original feature branch. Use the same base override as the sender. Review the [pickup preview](commands/speckit.crossrepo.pickup.md) and inspect the snapshots before accepting the restore. If a remote changed or the checkout has unrelated work, resolve the discrepancy first.
-3. Check the restored branch, staged diff, unstaged diff, and new files. The agent refreshes ignored dependencies using your project instructions. If interrupted, repeat pickup. The helper recognizes checkouts that already match.
-4. Confirm the next action and outstanding approvals. Wait for the remote claim before continuing. A second session can restore a local copy, but only one competing claim can advance the shared branch. If you lose the claim, leave your copy alone and stop.
+3. Check the restored branch, staged diff, unstaged diff, and new files. Pickup selects the restored feature in the central checkout's ignored `.specify/feature.json`. Member pointers stay unchanged. If you disable persistence with `SPECIFY_FEATURE_NO_PERSIST=1`, set `SPECIFY_FEATURE_DIRECTORY` to the restored directory for central commands.
+4. The agent refreshes ignored dependencies using your project instructions. If interrupted, repeat pickup. The helper recognizes checkouts that already match.
+5. Confirm the next action and outstanding approvals. Wait for the remote claim before continuing. A second session can restore a local copy, but only one competing claim can advance the shared branch. If you lose the claim, leave your copy alone and stop.
 
 Ownership is cooperative. Crossrepo's feature commands instruct the agent to check the remote record with its session UUID. Use the same check in project instructions for work outside those commands. Manual Git operations remain possible. Claims do not expire. If a claimant becomes unavailable, coordinate recovery with the team before anyone resumes.
 

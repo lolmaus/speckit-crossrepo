@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R14 is done.** A fresh agent restored the feature in another clone and claimed it on the shared remote. Two competing pickups produced one winner. The [handoff trial](#r14-handoff-and-pickup) used disposable remotes.
+**R15 is done.** Fresh agents resumed implementation and delivery in the [reference trial](#r15-reference-project-validation). The final check confirmed all four merges. Pickup now selects the restored feature in the central checkout.
 
-Next, start R15 with an isolated copy of `lib-ai-speckit`, disposable remotes, and a test registry. Interrupt the workflow during implementation and again during delivery. Verify that a fresh session can resume each time.
+Next, start R16 by checking the current Spec Kit catalog requirements. Have a fresh agent install the documented example in an unrelated workspace using only the public instructions.
 
 ## Milestones
 
@@ -48,8 +48,67 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
-| R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
+| R15 | Reference project validation | R13, R14 | Done | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R15 reference project validation
+
+- [x] Prepare the reference checkouts, local remotes, and a test registry.
+- [x] Dispatch the library worker and hand off before consumer work.
+- [x] Resume in fresh clones and verify both consumers and the monitor in Chromium.
+- [x] Run native convergence with local dependencies and merge the library on the test remote.
+- [x] Interrupt delivery and recover in another session. Verify publication and replace the local links.
+- [x] Verify the consumer merges and the central merge. Record the checks and limits.
+
+### Trial setup
+
+I exported the locally cached `origin/dev` trees into new repositories. Each copy had a local bare remote. The central project used six nested checkouts and seven member IDs. The library shared its checkout with `contract-check`. Both consumers needed an explicit dependency on that check. The installer rejected the active upstream task hook. I removed the upstream command pack in the central copy and installed Crossrepo there. Each member used the [pinned upstream worker](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.implement.md).
+
+I used the Spec Kit 1.4.8 CLI with the project's existing 1.4.5 core skills, Node.js 26.14.0, and pnpm 12.26.0. I copied cached packages and metadata into a separate store. Frozen offline installs passed in every checkout with lifecycle scripts disabled. The trial used the project's own library link script. The team requires HTTPS for publication, so I configured a loopback registry and a certificate for this trial.
+
+### Implementation
+
+The trial added an optional idle time total to an existing junction summary. Clients must request the field because the old response schema rejects unknown fields. The library worker wrote two failing tests before changing the schemas. The worker identified a missing OpenAPI generation step in my test command. I corrected the command and reviewed the revised selection. The worker updated the changelog and version. I fixed a formatting difference in the installed governance section of the disposable copy. The library's `pnpm run check` passed all 28 tests.
+
+### First interruption
+
+I handed off the unpublished library edits and the central feature before consumer dispatch. A fresh Codex coordinator restored all seven checkouts. The commit IDs, index trees, and tracked diffs matched the sender's. The coordinator rebuilt the library and restored four links. The API, frontend root, monitor, and mock backend all resolved the same build.
+
+The [iteration command](commands/speckit.crossrepo.iterate.md) kept the library task closed. The install check ran before the coordinator dispatched the API and frontend workers in parallel. Both workers wrote tests and updated their assigned task files. Type checks, 15 backend tests, the monitor test, and the mock suite passed. The gateway sample already had one authenticated POST route.
+
+I ran the monitor's React table in headless Chromium. The trial used the API calculation, contract schemas, and a simulated transport. The table showed 157 for 68 plus 89, zero for two zeros, and 62 for 61.75. Both a missing field and a null value produced a dash.
+
+### Pickup correction
+
+The first coordinator inherited `SPECIFY_FEATURE_DIRECTORY` from the trial setup. Without it, Spec Kit could not find the feature after pickup. The [upstream resolver](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/workspace.py#L509-L537) checks that variable and the local `.specify/feature.json`. Git omits the latter from snapshots.
+
+I reproduced the failure with Spec Kit's prerequisite script. Approved [pickup](scripts/python/handoff.py) now saves the relative directory in the central checkout using Spec Kit's `feature_directory` field. I checked the format against the core scripts in both supported CLIs. The tests cover a fresh checkout, a previous selection, and disabled persistence. Preview and member pointers stay unchanged.
+
+### Second interruption
+
+The coordinator completed the central implementation checks and ran `speckit-converge`. Both Crossrepo hooks verified the same four participants with the local links intact. The coordinator committed and pushed the library with the [review helper](scripts/python/review.py). I checked the test results and simulated review and merge. The coordinator handed off before publication. Neither consumer had a delivery commit. The sender's guard blocked further work after each handoff.
+
+A second fresh coordinator ran the updated pickup helper from a separate installation. The existing trial branches still contained the old extension. Spec Kit resolved the feature without an environment override. I compared the seven checkouts across both sessions. Their commits, indexes, tracked diffs, and feature files matched. The coordinator confirmed the library merge, restored all four links, and found no release tag.
+
+The test registry returned HTTP 404 before publication. I ran the project's `pnpm run pack:release` on the merged library in a fresh clone. I checked the archive against the release manifest, served it from the test registry, and created the tag on the test remote. pnpm rejected the first TLS certificate. I issued a separate server certificate for loopback. The registry's `gitHead`, the tag, and the merge revision matched.
+
+The fresh coordinator repeated native convergence with the local library. Both hooks passed. The first upgrade downloaded the package, then stopped because the registry lacked metadata for unrelated dependencies. The coordinator inspected the partial install and left the frontend linked. I tested an offline retry in separate clones with the downloaded archive and cached metadata. I removed unrelated tarball URLs that pnpm added to otherwise identical lockfile entries.
+
+The coordinator repeated the availability check, installed version `1.4.0`, and verified both frozen lockfiles with supply chain checks enabled. I compared the installed files in all four locations with the archive. The manifests and lockfiles matched the independent installs. The [release helper](scripts/python/release.py) verified both applications. The five browser cases passed again.
+
+### Formatter compatibility
+
+The reference project's formatter changed the quote style in the installed workflow. I reproduced the resulting checksum failure in a separate clone. Excluding the [five managed YAML files](README.md#install-the-development-version) and formatting the workspace manifest resolved the conflict. The formatted manifest parsed to the same data. The installation check passed.
+
+### Delivery and limits
+
+The [finish helper](scripts/python/finish.py) rejected the missing frontend merge after the API merged. It accepted the member evidence once the frontend merged. The coordinator finalized seven central feature files and included the formatter configuration and workspace formatting in the test commit. The generated verification report failed formatting in the working copy. A clean clone of the pushed central branch passed lint, type checks, formatting, and the installation check. The generated files stayed out of the review.
+
+I checked the simulated host's activity and the Git trees on all seven remotes. The library merged first. Both application reviews opened after release verification. Both merged before the central review opened. The three unchanged members had no delivery branches. The coordinator refreshed all four reviews and confirmed `complete=true` after the central merge.
+
+The developer authorized fresh agents and workers. I supplied the initial specification, plan, and checklist, reviewed the trial changes, and simulated approvals, merges, and CI. The coordinators had no access to the sending session's conversation. The trial ran on one machine. It did not exercise native task generation, a live Git host, production publication, or a database-backed browser session.
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and all 43 tests with Spec Kit 1.4.8. All 43 tests also passed with Spec Kit 1.5.1.
 
 ## R14 handoff and pickup
 

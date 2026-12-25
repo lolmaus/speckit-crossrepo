@@ -102,7 +102,8 @@ def local_state(path):
     )
 
 
-def test_handoff_restore_and_single_claim(tmp_path):
+def test_handoff_restore_and_single_claim(tmp_path, monkeypatch):
+    monkeypatch.delenv("SPECIFY_FEATURE_NO_PERSIST", raising=False)
     paths, remotes, args = setup(tmp_path)
     central, lib, _ = paths
     before = [local_state(path) for path in paths]
@@ -114,7 +115,26 @@ def test_handoff_restore_and_single_claim(tmp_path):
     assert "pickup" in transfer(central, "guard", ok=False)
     receivers = [clone(tmp_path / name, remotes) for name in ("a", "b")]
     for dest in receivers:
-        restored = restore(dest, dest.parent.name)
+        pointer = dest / ".specify/feature.json"
+        if dest == receivers[1]:
+            pointer.write_text('{"feature_directory":"specs/previous"}')
+        preview = transfer(dest, "pickup", session=dest.parent.name)
+        if dest == receivers[1]:
+            assert "previous" in pointer.read_text()
+        else:
+            assert not pointer.exists()
+        restored = transfer(
+            dest, "pickup", "--approved", preview["approval"], session=dest.parent.name
+        )
+        resolved = run(
+            dest,
+            "bash",
+            ".specify/scripts/bash/check-prerequisites.sh",
+            "--json",
+            "--paths-only",
+        )
+        assert json.loads(resolved)["FEATURE_DIR"] == str(dest / FEATURE)
+        assert not (dest.parent / "lib/.specify/feature.json").exists()
         assert "T001" in restored["note"]
         assert restored["feature"] == FEATURE
         member = dest.parent / "lib"
@@ -202,7 +222,7 @@ def test_dirty_receiver_and_missing_snapshot_block_all_switches(tmp_path):
     assert snapshot(dest) == before
 
 
-def test_interrupted_restore_and_original_checkout(tmp_path):
+def test_interrupted_restore_and_original_checkout(tmp_path, monkeypatch):
     paths, remotes, args = setup(tmp_path)
     central, lib, back = paths
     sent = send(central, args)
@@ -216,7 +236,9 @@ def test_interrupted_restore_and_original_checkout(tmp_path):
     assert git(dest.parent / "back", "branch", "--show-current") == "main"
     hook.unlink()
     assert restore(dest, "office")["restored"]
+    monkeypatch.setenv("SPECIFY_FEATURE_NO_PERSIST", "1")
     assert restore(central, "home")["restored"]
+    assert not (central / ".specify/feature.json").exists()
     assert (lib / "private").read_text() == "unrelated"
     assert (
         transfer(central, "claim", "--handoff", sent["handoff"], session="home")[

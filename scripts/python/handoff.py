@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -375,6 +376,30 @@ def restore(repo, branch, trees, include, published):
     require(repo.snapshot(include) == trees, f"Incomplete restore in {repo.path}.")
 
 
+def select_feature(central, feature):
+    """Use Spec Kit's checkout-local pointer, even before a plan exists."""
+    if os.environ.get("SPECIFY_FEATURE_NO_PERSIST") in ("1", "true"):
+        return
+    directory = (central.path / feature).resolve()
+    require(
+        directory.is_relative_to(central.path) and (directory / "spec.md").is_file(),
+        "Check the restored feature directory.",
+    )
+    pointer = central.path / ".specify/feature.json"
+    central.run(
+        "check-ignore",
+        "--quiet",
+        "--",
+        ".specify/feature.json",
+        error="Expected .specify/feature.json to be ignored and untracked.",
+    )
+    require(not pointer.is_symlink(), "Unexpected feature pointer symlink.")
+    with tempfile.TemporaryDirectory(dir=pointer.parent) as tmp:
+        target = Path(tmp) / pointer.name
+        target.write_text(json.dumps({"feature_directory": feature}) + "\n")
+        target.replace(pointer)
+
+
 def pickup(args, repos, ref, previous, record):
     require(previous, "Missing handoff.")
     key = record["handoff"]
@@ -417,6 +442,7 @@ def pickup(args, repos, ref, previous, record):
         require(
             repos[0].tip(ref) == previous, "Handoff changed. Check the current claim."
         )
+        select_feature(repos[0], data["feature"])
     return dict(
         approval=approval,
         handoff=key,
