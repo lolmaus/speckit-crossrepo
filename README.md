@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews). Publication, feature completion, and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). You supply the commands to [refresh and verify local builds](#verify-local-builds-before-consumer-work). Crossrepo keeps those builds in place [through convergence](#check-convergence-before-release). The central agent can [manage commits and reviews](#manage-commits-and-reviews) and [upgrade consumers after publication](#upgrade-consumers-after-publication). Feature completion and handoff remain planned.
 
 ## Install the development version
 
@@ -218,6 +218,25 @@ If the remote feature branch has advanced or diverged, inspect the reported revi
 
 The agent tracks pull requests in the current session through your Git host tools. If access fails, review status stays unknown. The Git helper makes no pull request or registry calls.
 
+## Upgrade consumers after publication
+
+Before convergence, record the release procedure in your project instructions. Name the source of the expected version, the registry, and the CI job or manual release commands. If your project tags releases, explain how to identify the release commit independently of the tag.
+
+Give the agent the upgrade commands and the following checks. Crossrepo runs each check in a POSIX shell with `CROSSREPO_PACKAGE` and `CROSSREPO_VERSION` set to the expected values. Use read-only checks that exit with a nonzero status on failure. Keep credentials out of commands and logs.
+
+| Where the check runs | What it must verify |
+| --- | --- |
+| Library | The registry serves the exact package and version. Query the registry even if the package exists in a local cache. |
+| Each importing checkout | The manifest, lockfile, and installed package agree on the release. No local override remains. The relevant tests and type checks pass. |
+
+1. After convergence and the library merge, invoke `speckit-crossrepo-release` in the same central session. The agent checks the merge and monitors publication. For a manual release, it runs the authorized steps after checking for prior attempts.
+2. Review the package, version, and consumer list. Include the central repository and members without implementation tasks if they import the package. The [release command](commands/speckit.crossrepo.release.md) shows how the agent passes these checks to the helper.
+3. If the registry check fails or the remote tag points to the wrong commit, keep the local installs. Check the release job, changelog, and registry access before retrying. A successful merge alone cannot establish publication.
+4. Once the release is available, authorize the upgrades under your team's rules. The agent removes local overrides, installs the same release in every consumer, and repeats the registry, tag, and consumer checks. If an upgrade fails, keep the successful installs and hold all consumer delivery.
+5. Require `verified` to be true and the planned integration checks to pass before consumer commits. Inspect the feature's `verification/release-*.log` files for failures. Repeat any manual browser checks against the published package.
+
+Check the source even when the version and build match. For example, a pnpm lockfile can still resolve a local tarball with the same version and integrity value as the registry package.
+
 ## Run the local package sandbox
 
 From the Crossrepo checkout, run the following command with Node.js and pnpm on your path.
@@ -260,5 +279,7 @@ The impact review borrows the evidence checks from his [domain command](https://
 The Crossrepo workflow adapts his [implementation workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/workflow/multirepo/workflow.yml) and [subagent procedure](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md). Crossrepo selects the current assignments and updates the central checkboxes. The upstream step computes dependency waves, prepares worker guidance, checks completed work, and verifies the results.
 
 Crossrepo reuses [upstream verification-only members](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L481-L502) for local installs and browser tests. It checks prerequisites before handing assignments to workers.
+
+The release command uses the [upstream verification runner](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/verification.py#L94-L164) for the project's registry and consumer checks.
 
 [Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).

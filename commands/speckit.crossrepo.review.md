@@ -28,6 +28,8 @@ python3 -B .specify/extensions/crossrepo/scripts/python/review.py status --featu
 
 At a meaningful milestone, propose a focused commit with the paths, checks, and full message. Separate permission to commit, push, create a review, approve, and merge. Follow standing instructions such as an immediate push after commit. Reuse approval on unchanged retries. A preview value detects changes and grants no permission.
 
+If the plan requires a package release, hold consumer delivery commits and pushes until `speckit-crossrepo-release` verifies every upgrade and the planned checks pass.
+
 1. For a commit, inspect both staged and unstaged diffs. If the index contains unrelated changes, stop and report them. Stage only agreed changes with explicit paths. Inspect the staged diff again. Run the required checks. Keep temporary dependency overrides out of delivery commits. Use a file editor to write the message to a temporary file outside the checkouts.
 2. For a push, review every outgoing commit. Leave the index and working tree alone.
 3. Preview one action in one checkout with the helper. For the central checkout, replace `--member lib` with `--central`. Use the same feature and base arguments as for status.
@@ -42,7 +44,7 @@ python3 -B .specify/extensions/crossrepo/scripts/python/review.py push --feature
 
 ## Manage a pull request
 
-Use the project's approved CLI or connector. Confirm the exact repository and target from the Git remote. Check the release order in the plan. Require current successful convergence before opening the library review. Keep consumer delivery on hold until the published library replaces local copies. Keep central delivery on hold until the required member merges.
+Use the project's approved CLI or connector. Confirm the exact repository and target from the Git remote. Check the release order in the plan. Require current successful convergence before opening the library review. After the library merges, report the merge revision for `speckit-crossrepo-release`. Require verified upgrades before consumer reviews. Keep central delivery on hold until the required member merges.
 
 1. Before creation, confirm the live source revision matches the intended push. Search again to avoid duplicates. Stop if the lookup fails. Reuse an open review. Report a merged review as complete. Report a closed, unmerged review or ambiguous matches for a decision. Create only the authorized review, then verify its URL, source, target, and revision.
 2. Read feedback, unresolved threads, required checks, decisions, and merge status for that revision. If the head changes, refresh the evidence. Never transfer approvals or passing checks from an older revision. Report failures and who must act. Route code changes through the iteration command and repeat affected checks and convergence.

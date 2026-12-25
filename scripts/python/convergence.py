@@ -72,6 +72,11 @@ def review_inputs(step, feature, names):
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
 
 
+def converged_review(review):
+    """Distinguish a successful post-hook from the pre-hook's input snapshot."""
+    return hashlib.sha256(f"converged:{review}".encode()).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     stages = parser.add_subparsers(dest="stage", required=True)
@@ -104,7 +109,7 @@ def main():
     print(
         json.dumps(
             dict(
-                review=review,
+                review=converged_review(review) if args.stage == "after" else review,
                 converged=args.stage == "after",
                 verification=result["verification"],
             )

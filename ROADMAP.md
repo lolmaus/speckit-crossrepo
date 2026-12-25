@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R11 is done.** The [review command](#r11-commits-and-reviews) checks live branches and separates commit, push, and review permissions. Both regression suites passed. The trial used local Git remotes and a simulated review host.
+**R12 is done.** The [release command](#r12-publication-and-upgrades) blocked upgrades while the package was missing. Both consumers passed with the registry package in the disposable pnpm trial. All 35 tests passed on both CLIs.
 
-Next, start R12 with a delayed publication in a test registry. Verify that both consumers keep the local library while the expected version is missing or the release tag points to the wrong commit.
+Next, start R13 with one merged consumer review and one pending review. Check that central finalization waits for both merges and that the feature stays open until the central merge.
 
 ## Milestones
 
@@ -40,7 +40,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
 | R11 | Commits and reviews | R06 | Done | The agent checks remote changes, follows approval rules, and tracks pushes, reviews, checks, and merges. |
-| R12 | Publication and upgrades | R10, R11 | Planned | Consumers wait for the expected release. They replace local overrides with the same published version and pass verification. |
+| R12 | Publication and upgrades | R10, R11 | Done | Consumers wait for the expected release. They replace local overrides with the same published version and pass verification. |
 | R13 | Feature completion | R12 | Planned | Both consumer changes merge before the central review begins. The central merge completes the feature. |
 | R14 | Handoff and pickup | R08, R11 | Planned | A fresh session on another clone restores unfinished work and context. Only one session can claim the feature. |
 
@@ -50,6 +50,27 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Planned | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
 | R16 | Catalog readiness | R15 | Planned | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+
+## R12 publication and upgrades
+
+- [x] Keep both local installs when the version is missing or the remote tag points to the wrong commit.
+- [x] Verify the registry source after a partial upgrade, even when both builds have the same version and contents.
+- [x] Check a manual publication after a lost response. Avoid a duplicate attempt.
+- [x] Run the regression suite on both CLIs.
+
+[Upstream's release workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/.github/workflows/release.yml) checks the source branch, stamps the version, and tags the release commit. Its publication steps target the extension itself. The [Crossrepo command](commands/speckit.crossrepo.release.md) follows the consuming project's release instructions. The agent checks the merge, monitors CI or runs authorized manual steps, and upgrades consumers.
+
+The [helper](scripts/python/release.py) uses [upstream's verification runner](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/step/multirepo_implement/verification.py#L94-L164) directly. Separate release checks preserve the local checks that ran during convergence. The helper distinguishes the successful post-hook from the pre-hook and checks the reviewed files again. It checks the remote tag when required and runs the project's registry check before and after the upgrades. The agent identifies the importers. The helper rejects changes to that list, the version, or the check commands between stages.
+
+The [regression tests](tests/test_release.py) use disposable Git remotes and a directory as the registry. They cover missing and moved tags, annotated tags, a missing version, stale convergence, and changes to the consumer list. Verification fails on a local override, a different version, or a failed consumer check. The tests include the central repository and a consumer without an implementation task.
+
+I ran the installed command as the Codex coordinator with the corrected R10 adapters in a fresh workspace. I checked five inputs and ran both convergence hooks. I simulated the review and CI job with a local Git merge and a registry on loopback. The first registry request returned 404. Both consumers kept the local tarball. I then packed the merged library and made it available as `@demo/contract@1.2.0`.
+
+The two tarballs had identical bytes. After the frontend upgrade, my first fixture check mistook the end of pnpm's `excludeLinksFromLockfile` key for a local dependency. I corrected the check and repeated availability verification. The frontend passed and the backend failed on its local source. After the backend upgrade, the checks passed in both consumers. I independently checked both lockfiles, installed code, and adapter results. The registry log showed one tarball download. pnpm reused the cached package for the second install.
+
+In a separate manual trial, a test command wrote the package and reported a lost response. I checked the job log and package contents before upgrading the simulated consumers. The log showed one publication attempt. No person intervened in either trial. Neither trial used a live CI service, production registry, or browser. The adapter change had no UI.
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and 35 tests with Spec Kit 1.4.8. All 35 tests passed with the 1.5.1 CLI too. Additional checks in the manual trial rejected duplicate and unknown consumers, incomplete tag arguments, and changes to the package, version, or check command.
 
 ## R11 commits and reviews
 

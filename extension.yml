@@ -34,6 +34,9 @@ provides:
     - name: speckit.crossrepo.review
       file: commands/speckit.crossrepo.review.md
       description: Check feature branches, commit reviewed changes, and track pull requests.
+    - name: speckit.crossrepo.release
+      file: commands/speckit.crossrepo.release.md
+      description: Check publication and replace local dependencies with the verified release.
 
   config:
     - name: crossrepo-config.yml

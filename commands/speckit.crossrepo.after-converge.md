@@ -19,4 +19,4 @@ Route the approved member fixes through `speckit-crossrepo-iterate` using the ap
 
 On any failure, open task, outstanding validation, or change during review, report that release remains blocked. Only a clean native assessment and a successful post-hook with `converged` set to true satisfy the convergence prerequisite. Report the verification evidence and stop. This result applies only to the reviewed state. Repeat convergence after changes or a lost session.
 
-Do not commit, push, open reviews, merge, or publish.
+On success, retain the post-hook's `review` value for `speckit-crossrepo-release`. The pre-hook value identifies only the inputs. Do not commit, push, open reviews, merge, or publish.
