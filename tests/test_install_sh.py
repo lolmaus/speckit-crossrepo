@@ -13,6 +13,7 @@ def test_central_install_and_repair(tmp_path):
     ext = config / "extensions/crossrepo"
     assert (project / ".claude/skills/speckit-crossrepo-check/SKILL.md").is_file()
     assert (project / ".claude/skills/speckit-crossrepo-prepare/SKILL.md").is_file()
+    assert (project / ".claude/skills/speckit-crossrepo-iterate/SKILL.md").is_file()
     settings = ext / "crossrepo-config.yml"
     assert yaml.safe_load(settings.read_text()) == {
         "base_branch": "",
@@ -36,6 +37,9 @@ def test_central_install_and_repair(tmp_path):
         "after_tasks"
     )
     run(project, "python3", CHECK)
+    companion = config / "workflows/crossrepo/workflow.yml"
+    companion.write_text(companion.read_text() + "# drift\n")
+    assert "crossrepo/workflow.yml" in run(project, "python3", CHECK, ok=False)
     step = config / "workflows/steps/multirepo-implement"
     (step / "tasks.py").write_text("# stale code with the same version\n")
     assert "tasks.py" in run(project, "python3", CHECK, ok=False)

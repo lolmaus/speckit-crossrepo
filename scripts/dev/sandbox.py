@@ -8,8 +8,6 @@ import re
 import tempfile
 from pathlib import Path
 
-import yaml
-
 from scripts.dev.workspace import ROOT, calls, run, sandbox_env, workflow, workspace
 
 
@@ -63,31 +61,12 @@ def refresh(root, package, *clients):
     ]
 
 
-def select_members(central):
-    # Expose upstream step inputs only in the trial, without editing the installed workflow.
-    path = central / ".specify/workflows/multirepo/workflow.yml"
-    flow = yaml.safe_load(path.read_text())
-    flow["workflow"]["id"] = "trial"
-    flow["inputs"]["members"] = {
-        "type": "string",
-        "required": True,
-        "prompt": "Select members.",
-    }
-    step = next(s for s in flow["steps"] if s["type"] == "multirepo-implement")
-    step.update(repos="{{ inputs.members }}", max_concurrency=2)
-    trial = central.parent / "trial"
-    trial.mkdir()
-    (trial / "workflow.yml").write_text(yaml.safe_dump(flow, sort_keys=False))
-    run(central, "specify", "workflow", "add", trial, "--dev")
-
-
 def local_package(out: Path):
     """Run the prepared two-build scenario in the sandbox process."""
     os.environ.update(sandbox_env(out, "package-worker.sh"))
     os.environ.pop("SPECIFY_FEATURE_DIRECTORY", None)
     central, feature = workspace(out, "lib", "front", "back")
     prepare_packages(out)
-    select_members(central)
     root = feature / "tasks.md"
     root.write_text("""# Display names
 
@@ -131,7 +110,12 @@ def local_package(out: Path):
 
     assign("lib")
     preview = workflow(
-        central, "trial", "preview", members="lib", dispatch="external", phase="bundles"
+        central,
+        "crossrepo",
+        "preview",
+        members="lib",
+        dispatch="external",
+        phase="bundles",
     )
     bundle = feature / "governance/lib.md"
     if (
@@ -140,14 +124,14 @@ def local_package(out: Path):
         or preview["results"][0]["governance"] != str(bundle)
     ):
         raise RuntimeError("The preview must prepare library rules without dispatch.")
-    library = workflow(central, "trial", "library", members="lib")
+    library = workflow(central, "crossrepo", "library", members="lib")
     reconcile(library, "lib")
     initial = refresh(out, pack(out, "first"), "front", "back")
     if initial:
         raise RuntimeError(f"Initial install failed for {initial}")
 
     assign("front", "back")
-    failed = workflow(central, "trial", "consumers", members="front,back", ok=False)
+    failed = workflow(central, "crossrepo", "consumers", members="front,back", ok=False)
     reconcile(failed, "front", "back")
     pending = [task for task, _, _ in current.findall(root.read_text())]
     checked = [
@@ -159,7 +143,7 @@ def local_package(out: Path):
     correction = "- [ ] T005 [lib] Return Guest for an empty name.\n\n"
     root.write_text(root.read_text().replace("## Counts", correction + "## Counts"))
     assign("lib")
-    repair = workflow(central, "trial", "repair", members="lib")
+    repair = workflow(central, "crossrepo", "repair", members="lib")
     reconcile(repair, "lib")
     fixed = pack(out, "second")
     stale_clients = refresh(out, fixed, "front")
@@ -173,7 +157,7 @@ def local_package(out: Path):
         raise RuntimeError(f"Stale local packages after refresh: {remaining}")
     precheck = workflow(
         central,
-        "trial",
+        "crossrepo",
         "precheck",
         members="front,back",
         dispatch="external",

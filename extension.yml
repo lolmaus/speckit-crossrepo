@@ -3,7 +3,7 @@ extension:
   id: crossrepo
   name: Crossrepo
   version: "0.1.0"
-  description: Check a Spec Kit workspace, prepare branches, and plan changes across repositories.
+  description: Prepare a Spec Kit workspace and implement changes across repositories in short iterations.
   author: Andrey Mikhaylov
   repository: https://github.com/lolmaus/speckit-crossrepo
   license: MIT
@@ -22,6 +22,9 @@ provides:
     - name: speckit.crossrepo.impact
       file: commands/speckit.crossrepo.impact.md
       description: Trace a feature across repositories and record its impact in the central plan.
+    - name: speckit.crossrepo.iterate
+      file: commands/speckit.crossrepo.iterate.md
+      description: Assign and verify one increment from the central checklist.
 
   config:
     - name: crossrepo-config.yml

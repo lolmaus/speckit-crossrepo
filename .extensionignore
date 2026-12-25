@@ -11,9 +11,14 @@
 !/commands/speckit.crossrepo.check.md
 !/commands/speckit.crossrepo.prepare.md
 !/commands/speckit.crossrepo.impact.md
+!/commands/speckit.crossrepo.iterate.md
 !/scripts/
 /scripts/*
 !/scripts/python/
 /scripts/python/*
 !/scripts/python/check.py
 !/scripts/python/prepare.py
+!/scripts/python/iterate.py
+!/workflow/
+!/workflow/crossrepo/
+!/workflow/crossrepo/workflow.yml

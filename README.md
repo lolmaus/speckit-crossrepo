@@ -2,7 +2,7 @@
 
 Crossrepo is a companion to [Joao Victor's `speckit-multirepo`](https://github.com/joaopaschuino/speckit-multirepo). His project supplies the workspace format, dependency scheduling, governance rules, worker commands, dispatch, and verification. Crossrepo installs those components and checks that they match a reviewed revision.
 
-**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), and [reviews the plan](#review-the-impact-of-a-change). The [development sandbox](#run-the-local-package-sandbox) demonstrates incremental coordination and local package updates. Delivery and handoff remain planned.
+**Development status.** Use disposable projects. Crossrepo checks [workspace readiness](#check-the-workspace), [prepares feature branches](#prepare-feature-branches), [reviews the plan](#review-the-impact-of-a-change), and [implements one increment](#implement-one-increment). Projects supply their own local package refresh commands. Browser validation, delivery, and handoff remain planned.
 
 ## Install the development version
 
@@ -44,7 +44,7 @@ The installer fetches the commit in `upstream.json` from GitHub. To use a local 
 
 | Role | Installed components |
 | --- | --- |
-| Central | Crossrepo, the upstream `multirepo-implement` step, and the `multirepo`, `multirepo-check`, and `multirepo-bootstrap` workflows |
+| Central | The Crossrepo extension and workflow, the upstream `multirepo-implement` step, and the `multirepo`, `multirepo-check`, and `multirepo-bootstrap` workflows |
 | Member | The upstream extension and its governance section in `AGENTS.md` |
 
 The central installation omits the upstream command pack. Its `after_tasks` hook replaces the complete feature checklist with a status table. If that hook is active, installation stops before changing the project. Resolve the conflict before retrying.
@@ -131,6 +131,20 @@ Before generating tasks, review the [example plan](tests/golden/impact/plan.md) 
 
 The agent writes the assessment. The upstream readiness workflow checks access to the members and constitutions. A successful workflow run alone cannot establish that the plan covers every consumer. Resolve open questions with the agent before implementation.
 
+## Implement one increment
+
+Keep the development environment active. The coordinator needs `specify` on the path and a `python3` that can import `specify_cli` and PyYAML.
+
+1. Run `speckit-tasks` in the central repository. Keep the full checklist in the feature's `tasks.md`.
+2. Invoke `speckit-crossrepo-iterate` with the story or task IDs to implement. For the [example checklist](tests/fixtures/display-names.md), request the first story only. The coordinator proposes `T001` for the library and `T002` and `T003` for the two consumers.
+3. Review the branches, assignments, dependency order, and verification commands. Specify how to refresh and check each local install. Choose a host with subagents or request upstream's headless CLI workers.
+4. Authorize the local work under your project rules. The helper supplies both workflow approvals for dispatch and report acceptance. If you require a separate decision on each report, stop at the preview.
+5. Inspect the central checklist and the feature's `verification/report.md`. The coordinator closes tasks only after the workers mark their assignments complete and the checks pass. Review any manual checks separately.
+
+The coordinator sends one dependency wave at a time. In the example, both consumers can work in parallel after the first refresh. If a consumer exposes a library defect, the coordinator adds a corrective task to the library and repeats the refresh. Completed workers with passing checks can skip another dispatch. The second story stays open.
+
+The preview's `approval` value detects changes to the selection and checks. The coordinator tracks the developer's permission in the current session. An unchanged retry can reuse that permission. The command makes no commits or releases.
+
 ## Run the local package sandbox
 
 From the Crossrepo checkout, run the following command with Node.js and pnpm on your path.
@@ -167,5 +181,7 @@ From the Crossrepo checkout, run `scripts/dev/check.sh all -q`. The suite uses N
 Crossrepo uses the [upstream step and workflows](https://github.com/joaopaschuino/speckit-multirepo/tree/edb9ade579dbe9c79585122aedbd9b617be4106c) unchanged. It adapts Joao Victor's installer, development tools, fake agent, and end-to-end tests. The Crossrepo installer selects components by role and checks the dependency files. The package trial follows his [sandbox](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/scripts/dev/sandbox.py) and adds a correction and a stale consumer.
 
 The impact review borrows the evidence checks from his [domain command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.domain.md) and ownership rules from his [task command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md). Crossrepo applies them during planning and keeps the central checklist intact.
+
+The Crossrepo workflow adapts his [implementation workflow](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/workflow/multirepo/workflow.yml) and [subagent procedure](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit-multirepo-orchestrate.md). Crossrepo selects the current assignments and updates the central checkboxes. The upstream step computes dependency waves, prepares worker guidance, checks completed work, and verifies the results.
 
 [Crossrepo license](LICENSE) and [upstream license and copyright notice](LICENSE.multirepo).

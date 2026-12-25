@@ -66,7 +66,10 @@ def check_central() -> str:
     check_command("crossrepo", "speckit.crossrepo.check")
     check_command("crossrepo", "speckit.crossrepo.prepare")
     check_command("crossrepo", "speckit.crossrepo.impact")
-    check_install(lock["files"])
+    check_command("crossrepo", "speckit.crossrepo.iterate")
+    flow = "crossrepo/workflow.yml"
+    expected = hashlib.sha256((ROOT / "workflow" / flow).read_bytes()).hexdigest()
+    check_install({**lock["files"], flow: expected})
     return lock["commit"]
 
 

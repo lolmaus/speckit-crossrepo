@@ -1,0 +1,62 @@
+# Adapted from Joao Victor's multirepo workflow. See LICENSE.multirepo.
+schema_version: "1.0"
+workflow:
+  id: crossrepo
+  name: Crossrepo increment
+  version: "0.1.0"
+  author: Andrey Mikhaylov
+  description: Run the upstream implementation step for selected members.
+requires:
+  speckit_version: ">=1.4.8"
+inputs:
+  feature:
+    type: string
+    required: true
+    prompt: "Feature directory"
+  members:
+    type: string
+    required: true
+    prompt: "Member IDs separated by commas"
+  dispatch:
+    type: string
+    required: false
+    prompt: "Use cli for headless agents or external for host workers"
+  phase:
+    type: string
+    required: false
+    prompt: "Use bundles or precheck for an external preview"
+  through_wave:
+    type: string
+    required: false
+    prompt: "Zero-based wave index for an external preview"
+  confirm:
+    type: string
+    required: false
+    prompt: "Approve or reject dispatch"
+  review:
+    type: string
+    required: false
+    prompt: "Approve or reject the verification report"
+
+steps:
+  - id: confirm
+    type: gate
+    message: "Run the selected member assignments?"
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: confirm
+  - id: implement
+    type: multirepo-implement
+    feature: "{{ inputs.feature }}"
+    repos: "{{ inputs.members }}"
+    max_concurrency: 2
+    dispatch: "{{ inputs.dispatch }}"
+    phase: "{{ inputs.phase }}"
+    through_wave: "{{ inputs.through_wave }}"
+  - id: review
+    type: gate
+    message: "Review the results. {{ steps.implement.output.verification_summary }}"
+    show_file: "{{ steps.implement.output.verification_report }}"
+    options: [approve, reject]
+    on_reject: abort
+    verdict_input: review
