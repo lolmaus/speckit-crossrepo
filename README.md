@@ -110,6 +110,8 @@ Use this procedure for an existing disposable workspace. You need Bash, Git, tar
 
 ## Check what the installer changes
 
+Use a trusted environment. Crossrepo runs `git`, `python3`, and `specify` from your path. Review the workspace paths and verification commands before you authorize worker or release checks. Those commands run with your account's permissions.
+
 The installer fetches the commit in `upstream.json` from GitHub. To use a local Git repository that contains that commit, set `CROSSREPO_UPSTREAM` to its absolute path. The installer reads committed upstream files only.
 
 | Role | Installed components |

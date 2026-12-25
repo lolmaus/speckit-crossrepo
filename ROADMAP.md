@@ -4,7 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R16 is in progress.** The [archive installer](#r16-catalog-readiness) passes the local installation test. Next, have a fresh agent follow the public guide and check the regression results on both supported CLI versions.
+**R16 awaits release review.** The [public installation trial](#installation-results) and local catalog checks passed with Spec Kit 1.4.8 and 1.5.1. The project defers releases during early development. I created no tag, release, or submission.
+
+Next, review the [proposed catalog entry](#proposed-catalog-entry) and decide whether to publish version 0.1.0. Spec Kit requires a GitHub release and a successful installation from its versioned URL before submission.
 
 ## Milestones
 
@@ -47,18 +49,71 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Done | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
-| R16 | Catalog readiness | R15 | In progress | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
+| R16 | Catalog readiness | R15 | Awaiting review | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
 
 ## R16 catalog readiness
 
 - [x] Compare the package with the community catalog rules.
 - [x] Test installation from a ZIP archive and include the dependency installer.
-- [ ] Have a fresh agent exercise the [public example](README.md#try-crossrepo-in-three-disposable-repositories).
-- [ ] Record the regression results and the remaining publication steps.
+- [x] Have a fresh agent exercise the [public example](README.md#try-crossrepo-in-three-disposable-repositories).
+- [x] Record the regression results and the remaining publication steps.
+- [ ] Verify the tagged GitHub release and its download URL.
 
 Spec Kit's [publishing guide](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/docs/extensions/publishing.md#submission-validation) requires a public repository and a versioned download. I confirmed anonymous access to the repository. The community catalog had no `crossrepo` entry. The [submission workflow](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/.github/workflows/add-community-extension.md) checks that the tag matches a GitHub release. The development archive cannot satisfy that check.
 
 The first tests failed because the manifest lacked tags and the installed package lacked `install.sh`. Upstream installs the commands and workflows separately. Crossrepo now includes its existing installer so users can install the pinned components without another checkout. When run inside the installed extension, the script preserves the original Spec Kit registration. The ZIP test checks both licenses, registration, member setup, and readiness.
+
+### Installation results
+
+A fresh agent used only the public guide and downloads at [`0f2cb17`](https://github.com/lolmaus/speckit-crossrepo/commit/0f2cb173721e65148b580fe4d7dd76670b77ae0c). On Linux with Python 3.12.3 and Spec Kit 1.4.8, it created `hub`, `maps`, and `viewer` on `trunk`. The agent accepted the trust prompt and completed setup without coaching. The sandbox required network access for public downloads.
+
+Both members reported `ready`. The check scheduled `maps` before `viewer`. With a missing viewer path, the workflow still completed and reported `viewer` as `not-cloned`. Restoring the path restored both waves. I repeated the public download and all three checks with Spec Kit 1.5.1. Neither trial dispatched workers. The [reference trial](#r15-reference-project-validation) covers implementation and delivery.
+
+I served the commit ZIP and its SHA-256 digest through a disposable HTTPS catalog on loopback. Spec Kit rejected HTTP for the catalog. Both CLI versions installed `crossrepo` by name with `--version 0.1.0`. The installer preserved the catalog registration and the central check passed. The community catalog permits discovery by default. Installation by name requires a [trusted catalog](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/docs/extensions/catalogs.md).
+
+`scripts/dev/check.sh all -q --tb=short` passed lint, type checks, and all 45 tests. All 45 passed again with the 1.5.1 CLI on the path. Bandit 1.9.4 reported 30 low severity findings in the installed Python helpers and upstream step. I reviewed the subprocess calls, executable lookups, and assertions. The scan found no medium or high severity issues. It did not cover shell scripts, agent behavior, or Python package dependencies.
+
+### Proposed catalog entry
+
+The [submission form](https://github.com/github/spec-kit/blob/571736d35db0f0611f2faf90bc0703f2eb632670/.github/ISSUE_TEMPLATE/extension_submission.yml) asks for JSON. This draft uses the current manifest and a future release URL. The URL will work only after publication. Run this command in the development environment to check the counts.
+
+```bash
+python3 - <<'PYTHON'
+import yaml
+
+with open("extension.yml") as manifest:
+	config = yaml.safe_load(manifest)
+print(len(config["provides"]["commands"]), len(config["hooks"]))
+PYTHON
+```
+
+```json
+{
+	"crossrepo": {
+		"id": "crossrepo",
+		"name": "Crossrepo",
+		"version": "0.1.0",
+		"description": "Prepare a Spec Kit workspace and implement changes across repositories in short iterations.",
+		"author": "Andrey Mikhaylov",
+		"repository": "https://github.com/lolmaus/speckit-crossrepo",
+		"homepage": "https://github.com/lolmaus/speckit-crossrepo",
+		"license": "MIT",
+		"requires": {"speckit_version": ">=1.4.8"},
+		"tags": ["multirepo", "orchestration", "workspace", "handoff"],
+		"provides": {"commands": 11, "hooks": 3},
+		"category": "process",
+		"effect": "read-write",
+		"verified": false,
+		"download_url": "https://github.com/lolmaus/speckit-crossrepo/archive/refs/tags/v0.1.0.zip"
+	}
+}
+```
+
+### Remaining publication checks
+
+1. Confirm the release version with the developer. Recheck the catalog rules, review the candidate, and update the README to use the tag URL.
+2. With publication approval, create the matching tag and GitHub release. Repeat the public example with the tagged ZIP. Check the digest of that download. The commit ZIP has a different archive name and digest.
+3. Review the command results and security declarations against the submission form. Submit the issue only with the developer's approval.
 
 ## R15 reference project validation
 
@@ -107,7 +162,7 @@ The coordinator repeated the availability check, installed version `1.4.0`, and 
 
 ### Formatter compatibility
 
-The reference project's formatter changed the quote style in the installed workflow. I reproduced the resulting checksum failure in a separate clone. Excluding the [five managed YAML files](README.md#install-the-development-version) and formatting the workspace manifest resolved the conflict. The formatted manifest parsed to the same data. The installation check passed.
+The reference project's formatter changed the quote style in the installed workflow. I reproduced the resulting checksum failure in a separate clone. Excluding the [five managed YAML files](README.md#check-what-the-installer-changes) and formatting the workspace manifest resolved the conflict. The formatted manifest parsed to the same data. The installation check passed.
 
 ### Delivery and limits
 
