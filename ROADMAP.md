@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [stale install test](#stale-install-before-consumer-dispatch) blocked both consumer assignments. Next, link the local library in the API and retry `iterate.py start` with the same selection and approval. Check all four results and both assignments before authorizing workers.
+The [stale install test](#stale-install-before-consumer-dispatch) blocked both assignments. After the repair, all four checks passed and Crossrepo returned both assignments. Next, have the coordinator record the results and finish the central verification task before authorizing the two workers.
 
 ## Milestones
 
@@ -110,7 +110,11 @@ The preview placed both consumers in one wave and listed `contract-check` in `be
 The [helper](scripts/python/iterate.py#L340-L345) exited with status 1 before it wrote any task checkboxes or returned workers. Both consumer checkouts stayed clean. The installation and verification tasks remained open.
 
 - [x] Confirm that one stale install blocks both consumer assignments.
-- [ ] Repair the API install and retry the same selection. Confirm that all four checks pass and the helper returns both workers.
+- [x] Repair the API install and retry the same selection. Confirm that all four checks pass and the helper returns both workers.
+
+The coordinator linked the API to the local build and retried `start` with the original approval. All four consumers resolved the same compiled module and passed the schema checks. The helper prepared four API tasks and five frontend tasks in one wave. All nine matched the central checklist exactly.
+
+The developer requested a pause before launching workers. Both consumer checkouts stayed clean. The coordinator closed the installation task. The workflow recorded a successful check, but the central verification task and its project-specific note were still pending at the pause.
 
 ### Central prerequisites before dispatch
 
