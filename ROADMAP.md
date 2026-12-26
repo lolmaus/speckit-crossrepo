@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-Next, run the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). All four consumers still use the registry package. Check compatibility with the old schema, then link the local library in the frontend workspace only. Leave the API on the registry package. Pause before verification to inspect the four paths.
+The [stale install test](#stale-install-before-consumer-dispatch) blocked both consumer assignments. Next, link the local library in the API and retry `iterate.py start` with the same selection and approval. Check all four results and both assignments before authorizing workers.
 
 ## Milestones
 
@@ -81,7 +81,7 @@ The pilot keeps team policies in the central instructions and removes duplicate 
 
 The fresh Codex session initially used the global Spec Kit 1.4.4 CLI. The developer asked the agent to activate the pilot environment in each shell. The repeated check with 1.5.1 reported the same seven ready members in four waves. No workers ran. Verify the CLI version again in the pickup session.
 
-The preparation skill stopped separately for an untracked file, an unpushed commit, and a local branch collision. It preserved the work and proposed a free branch name. After the developer accepted the name, all seven checkouts switched to the new branch at their saved revisions. The agent found the install command without coaching and ran `pnpm install --frozen-lockfile` once per checkout. All working trees stayed clean. The agent left pending package approvals untouched. Local library linking remains untested in this pilot.
+The preparation skill stopped separately for an untracked file, an unpushed commit, and a local branch collision. It preserved the work and proposed a free branch name. After the developer accepted the name, all seven checkouts switched to the new branch at their saved revisions. The agent found the install command without coaching and ran `pnpm install --frozen-lockfile` once per checkout. All working trees stayed clean. The agent left pending package approvals untouched.
 
 The `after_plan` hook ran the Crossrepo impact review. The plan covered the contract, API, gateway, UI, and mocks. Spec Kit kept all 25 tasks in the central checklist. No member task files appeared. All seven checkouts kept their prepared branches, and the six member checkouts stayed clean.
 
@@ -101,7 +101,16 @@ The upstream report showed `skipped` for dispatch because the external worker ha
 
 The worker flagged a project requirement for documentation approval. The coordinator omitted that request from its report. When the developer asked about pending approvals, the coordinator presented both documentation changes and waited for approval before editing the changelog.
 
-- [ ] Confirm that the installation check blocks consumer dispatch when one consumer still uses the registry package.
+### Stale install before consumer dispatch
+
+The developer asked the coordinator to link only the frontend workspace. The API kept the registry package. Both builds had the same version. The developer requested the actual preview after the coordinator first described the expected result without running the helper.
+
+The preview placed both consumers in one wave and listed `contract-check` in `before_dispatch`. The developer authorized `start` and asked the coordinator to stop before repairs or worker launches. The frontend root, monitor, and mock backend passed. The API check failed because its package path resolved to the registry copy. This test did not cover stale build output at the correct path.
+
+The [helper](scripts/python/iterate.py#L340-L345) exited with status 1 before it wrote any task checkboxes or returned workers. Both consumer checkouts stayed clean. The installation and verification tasks remained open.
+
+- [x] Confirm that one stale install blocks both consumer assignments.
+- [ ] Repair the API install and retry the same selection. Confirm that all four checks pass and the helper returns both workers.
 
 ### Central prerequisites before dispatch
 
