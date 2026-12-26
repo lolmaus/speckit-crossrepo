@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The first library worker passed verification while a [central prerequisite](#central-prerequisites-before-dispatch) remained open. The [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) remain open. Publication stays on hold.
+**R17 is in progress.** Both supported CLIs reproduced the [central prerequisite gap](#central-prerequisites-before-dispatch). The [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) remain open. Publication stays on hold.
 
-Next, check which parts of the prerequisite the coordinator verified before dispatch. Keep the existing installs until the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
+Next, review the proposed prerequisite check with the developer before changing dispatch. The manual pilot remains paused before the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). All consumers still use the registry package.
 
 ## Milestones
 
@@ -100,13 +100,35 @@ The worker flagged a project requirement for documentation approval. The coordin
 
 ### Central prerequisites before dispatch
 
-**Open finding.** The central checklist made a workspace check and a team review prerequisites for the library change. The coordinator checked the branches and working trees before dispatch. The developer approved the two library tasks and their checks. The prerequisite stayed open through implementation and verification.
+**Confirmed gap.** The coordinator read the workspace and checklist, then checked every branch and working tree again before dispatch. The developer approved the library assignment, the checks, and automatic acceptance of the local report. The session does not establish whether the team completed the broader review. The project requires review but prescribes no separate approval message.
 
-When the developer asked why the prerequisite was open, the coordinator marked it complete alongside the changelog task. It did not explain how it confirmed the full review before dispatch. The later checkbox alone cannot establish when that review happened.
+The prerequisite stayed open through implementation and verification. When the developer asked why, the coordinator rechecked the workspace and marked the prerequisite complete alongside the approved changelog task. The later checkbox cannot establish when the team reviewed the work.
 
-The [iteration skill](commands/speckit.crossrepo.iterate.md#choose-the-work) tells the coordinator to resolve earlier prerequisites first. The [helper](scripts/python/iterate.py#L167-L208) orders selected members by workspace dependencies. It does not interpret task dependencies written in the central checklist.
+The [iteration skill](commands/speckit.crossrepo.iterate.md#choose-the-work) tells the coordinator to resolve prerequisites first. [Multirepo's task command](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/commands/speckit.multirepo.tasks.md#L89-L105) keeps central tasks separate and takes dispatch order from the workspace. The [helper](scripts/python/iterate.py#L167-L208) follows that order for selected members. It supplies `approve` to both [workflow gates](scripts/python/iterate.py#L79-L89) and relies on the coordinator to obtain permission. Neither gate checks the central prerequisites.
 
-- [ ] Check whether the coordinator can account for each prerequisite before dispatch. An independent check that only affects later acceptance must remain open without blocking library work.
+#### Reproduction
+
+I used [disposable workspaces](scripts/dev/workspace.py) and the fake worker on Spec Kit 1.4.8 and 1.5.1 at Crossrepo revision `adbe8ca`. Both versions gave the same results. The native prerequisite script checked that the task file existed. The installed `speckit-implement` skill left task ordering to the agent.
+
+The fixture put a required review in T001, an independent gateway check in T003, and a library change in T004. The plan and checklist required T001 before T004. Only T004 went to the library worker.
+
+| Experiment | Result on both versions |
+|---|---|
+| Leave T001 and T003 open. Run `start` and `verify` with an external fake worker. Repeat with `cli`. | Both paths closed T004 and reported `complete: true`. Both central tasks stayed open. |
+| Toggle T001 or change the dependency text. Then change T004 as a control. | The [approval value](scripts/python/iterate.py#L322-L339) stayed the same for the central edits. Changing T004 invalidated the approval. |
+| Run the [pre-convergence check](scripts/python/convergence.py#L34-L50) before and after marking both central tasks complete. | It rejected the open tasks and accepted the later marks. It could not establish the order of completion. |
+| Add `ready: false` to the library task file after preview. | The hold blocked dispatch for the entire member. |
+
+#### Existing upstream option
+
+I added a [verification-only member](https://github.com/joaopaschuino/speckit-multirepo/blob/edb9ade579dbe9c79585122aedbd9b617be4106c/README.md#L481-L502) called `review` to the disposable workspace. The library depended on it. Its sole command checked the completed T001 line in the central checklist.
+
+With `--check review`, both dispatch modes stopped before assignment while T001 was open. Closing T001 allowed library work with T003 still open. Reopening T001 blocked the next start. When the check file existed, the [helper](scripts/python/iterate.py#L238-L249) required `--check review`. When both the file and argument were absent, `start` returned a worker despite the workspace dependency.
+
+This option fits a recurring project check. A checkbox alone cannot prove human review. Requiring each team to configure a member for every central prerequisite would add work to each feature.
+
+- [x] Trace the pilot approvals and reproduce the dispatch gap with both supported CLIs.
+- [ ] Discuss a narrower alternative before implementation. Show earlier open tasks in the existing preview. Require the coordinator to account for any that can wait as part of the same approval. Test that an unresolved prerequisite blocks dispatch and an independent gateway check can wait. Avoid parsing dependency prose or adding a second checklist.
 
 ### Workspace readiness during feature preparation
 
