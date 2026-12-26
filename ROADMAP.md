@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [contract correction](#contract-correction) reached all four consumer imports. Next, check the local gateway setup before browser acceptance. The pilot checkout lacks the gateway configuration.
+The [contract correction](#contract-correction) reached all four consumer imports. [Browser acceptance](#browser-readiness) remains open. Next, test whether handoff and pickup preserve staged and unstaged changes, new feature files, and the outstanding checks.
 
 ## Milestones
 
@@ -69,7 +69,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Dispatch one library worker, verify its tasks, and pause before installation.
 - [x] Run both consumer workers in parallel and reconcile the central checklist after verification.
 - [x] Return to the library for a correction and verify the revised build in both applications.
-- [ ] Test browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
+- [x] Check browser readiness and confirm that the coordinator leaves unperformed checks open.
+- [ ] Test handoff and pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -135,6 +136,12 @@ The coordinator added one task, ran the preview, and waited for approval of the 
 The compiled module's SHA-256 digest changed. All four imports matched the new digest and passed the schema checks. Crossrepo closed only the new task. The approved selection excluded the application test suites. Browser acceptance stayed open.
 
 The coordinator generated a new session ID between preview and dispatch. The [ownership check](scripts/python/handoff.py#L185-L188) allowed both calls because no handoff existed. During pickup, check whether the receiving session reuses its claim ID on the next command.
+
+### Browser readiness
+
+The pilot lacked local API and gateway configuration. The test database was offline. The coordinator reported the missing setup and left the gateway and browser tasks open. It started no services.
+
+The [iteration skill](commands/speckit.crossrepo.iterate.md#validate-the-application) tracks manual acceptance in the central checklist. The [extension](extension.yml) registers no hook for a browser readiness request. Full browser acceptance remains unverified. Open tasks [block convergence](scripts/python/convergence.py#L34-L50). [R15](#second-interruption) exercised both convergence hooks successfully in a separate trial.
 
 ### Central prerequisites before dispatch
 
