@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The readiness and branch preparation tests passed in a workspace with all members present. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
+**R17 is in progress.** The manual pilot reached task analysis. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
 
-Next, the developer will run `speckit-specify` in the prepared central checkout. Check that Spec Kit selects the new specification and keeps the existing feature branches. Review the [plan](docs/manual-pilot.md#6-run-the-manual-checks) before task generation. The developer runs each step manually.
+Next, review the proposed corrections to installation ownership and gateway dependencies. Then preview the [first increment](docs/manual-pilot.md#6-run-the-manual-checks) with `speckit-crossrepo-iterate` before authorizing workers. The developer runs each step manually.
 
 ## Milestones
 
@@ -59,7 +59,8 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Install local Crossrepo and verify the central hooks and member worker registrations.
 - [x] Reconcile the project instructions and save a clean baseline on local test remotes.
 - [x] Test readiness, an untracked file, an unpushed commit, a local branch collision, and successful preparation.
-- [ ] Test planning, iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
+- [x] Test the impact review, central task generation, and analysis on the prepared branches.
+- [ ] Test iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
 
 ### Pilot results so far
 
@@ -74,6 +75,10 @@ The pilot keeps team policies in the central instructions and removes duplicate 
 The fresh Codex session initially used the global Spec Kit 1.4.4 CLI. The developer asked the agent to activate the pilot environment in each shell. The repeated check with 1.5.1 reported the same seven ready members in four waves. No workers ran. Verify the CLI version again in the pickup session.
 
 The preparation skill stopped separately for an untracked file, an unpushed commit, and a local branch collision. It preserved the work and proposed a free branch name. After the developer accepted the name, all seven checkouts switched to the new branch at their saved revisions. The agent found the install command without coaching and ran `pnpm install --frozen-lockfile` once per checkout. All working trees stayed clean. The agent left pending package approvals untouched. Local library linking remains untested in this pilot.
+
+The `after_plan` hook ran the Crossrepo impact review. The plan covered the contract, API, gateway, UI, and mocks. Spec Kit kept all 25 tasks in the central checklist. No member task files appeared. All seven checkouts kept their prepared branches, and the six member checkouts stayed clean.
+
+The standard `speckit-analyze` review caught two conflicts in the generated tasks. One task assigned local installation to the verification-only member. The dependency list also put the gateway check ahead of library work, although only end-to-end validation needs the gateway. Crossrepo registers no analysis hook. Worker dispatch remains untested in this pilot.
 
 ### Workspace readiness during feature preparation
 
