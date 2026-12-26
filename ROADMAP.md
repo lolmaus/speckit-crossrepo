@@ -4,13 +4,13 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** Both supported CLIs reproduced the [central prerequisite gap](#central-prerequisites-before-dispatch). The [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) remain open. Publication stays on hold.
+**R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-Next, review the proposed prerequisite check with the developer before changing dispatch. The manual pilot remains paused before the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). All consumers still use the registry package.
+Next, run the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). All four consumers still use the registry package. Check compatibility with the old schema, then link the local library in the frontend workspace only. Leave the API on the registry package. Pause before verification to inspect the four paths.
 
 ## Milestones
 
-Keep milestone IDs stable. The order after R02 is provisional. Revise dependencies if the upstream assessment changes the plan.
+Keep milestone IDs stable. Follow the dependencies in the tables. Resume R16 after R20.
 
 Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred`. Record the reason for a blocked or deferred milestone. Add a short checklist only for the work at hand.
 
@@ -49,10 +49,15 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 | ID | Milestone | Depends on | Status | Completion criteria |
 | --- | --- | --- | --- | --- |
 | R15 | Reference project validation | R13, R14 | Done | Real agents complete the workflow in an isolated copy of `lib-ai-speckit`. Checks include interruption during development and delivery. |
-| R16 | Catalog readiness | R15 | Awaiting review | Another team can install and exercise the documented example. The package meets the current Spec Kit catalog requirements. |
-| R17 | Manual pilot | R15 | In progress | The developer tests a real feature in fresh clones and records failures, interventions, and gaps before release review. |
+| R17 | Manual pilot | R15 | In progress | The developer tests a real feature in fresh clones and records failures, interventions, and unverified checks. |
+| R18 | Review pilot findings | R17 | Planned | Group related findings, distinguish extension defects from project setup and agent mistakes, and agree on priorities and fixes with the developer. |
+| R19 | Implement accepted fixes | R18 | Planned | Reproduce each defect with a failing test where practical. Commit each fix separately with its regression tests. |
+| R20 | Repeat affected pilot scenarios | R19 | Planned | Repeat the affected scenarios with the fixes installed. Run regression tests and record remaining failures, manual interventions, and unverified checks. |
+| R16 | Catalog readiness | R20 | Deferred | Resume publication review after R20. Confirm another team can use the documented example and the package meets current catalog requirements. |
 
 ## R17 manual pilot
+
+Keep the installed version unchanged so later results remain comparable. Record each intervention and its effect. If a defect prevents safe or meaningful testing, pause the affected scenario and discuss an immediate fix with the developer. Record any change to the baseline before resuming.
 
 - [x] Prepare the [manual test plan](docs/manual-pilot.md) and check the upgrade commands.
 - [x] Record the original versions and baseline checks. Upgrade the installed integrations and pinned Multirepo components.
@@ -62,7 +67,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Test the impact review, central task generation, and analysis on the prepared branches.
 - [x] Invoke `speckit-crossrepo-iterate` without arguments and inspect the first preview.
 - [x] Dispatch one library worker, verify its tasks, and pause before installation.
-- [ ] Test consumer dispatch, a contract correction, browser validation, pickup, and convergence. Review the results before returning to R16.
+- [ ] Test consumer dispatch, a contract correction, browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -128,7 +133,11 @@ With `--check review`, both dispatch modes stopped before assignment while T001 
 This option fits a recurring project check. A checkbox alone cannot prove human review. Requiring each team to configure a member for every central prerequisite would add work to each feature.
 
 - [x] Trace the pilot approvals and reproduce the dispatch gap with both supported CLIs.
-- [ ] Discuss a narrower alternative before implementation. Show earlier open tasks in the existing preview. Require the coordinator to account for any that can wait as part of the same approval. Test that an unresolved prerequisite blocks dispatch and an independent gateway check can wait. Avoid parsing dependency prose or adding a second checklist.
+- [x] Agree on the scope of the fix with the developer.
+
+**Accepted for R19.** Show earlier open tasks in the existing iteration preview. Require the coordinator to explain which tasks can wait and why. Include those deferrals in the same approval. Block dispatch if a prerequisite remains unresolved or if its completion state or the reviewed deferrals change after approval. Keep the central checklist as the source of truth. Do not parse dependency prose.
+
+Use the reproduction above to test both dispatch modes. An open T001 must block T004. Once T001 is complete, the approved deferral of T003 must allow T004 to proceed. Reopening T001 or changing the deferral must invalidate the previous approval.
 
 ### Workspace readiness during feature preparation
 
@@ -141,6 +150,8 @@ The developer starts a feature by invoking `speckit-crossrepo-prepare`. The skil
 - [ ] Test a fresh clone without bootstrap instructions in `AGENTS.md`. Cover a declined or failed bootstrap and a successful retry. Verify that a member sharing a checkout needs no second clone.
 
 ## R16 catalog readiness
+
+**Deferred until R20.** Keep the completed installation evidence. Review any changes to the release package after the pilot fixes. Publishing still requires the developer's approval.
 
 - [x] Compare the package with the community catalog rules.
 - [x] Test installation from a ZIP archive and include the dependency installer.
