@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [parallel consumer run](#parallel-consumer-run) passed all configured checks. Next, preview a second contract revision. The first build already rejects negative counts, so the planned correction would leave the build unchanged. Browser acceptance remains open.
+The [contract correction](#contract-correction) reached all four consumer imports. Next, check the local gateway setup before browser acceptance. The pilot checkout lacks the gateway configuration.
 
 ## Milestones
 
@@ -68,7 +68,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Invoke `speckit-crossrepo-iterate` without arguments and inspect the first preview.
 - [x] Dispatch one library worker, verify its tasks, and pause before installation.
 - [x] Run both consumer workers in parallel and reconcile the central checklist after verification.
-- [ ] Test a contract correction, browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
+- [x] Return to the library for a correction and verify the revised build in both applications.
+- [ ] Test browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -125,7 +126,15 @@ The API and frontend workers ran in parallel. Crossrepo rechecked all four insta
 
 The coordinator started a temporary API and PostGIS database. The original migrations failed in that environment. The coordinator adapted them locally and stopped both services after verification. A fresh session will need the test environment again. Both consumers passed, so recovery from a failed consumer verification remains untested in this pilot.
 
-For the [correction exercise](docs/manual-pilot.md#6-run-the-manual-checks), consider clarifying the generated API field description to distinguish zero from an omitted value. Keep the response format unchanged. Compare the rebuilt module with the previous build at all four import paths. Check that the coordinator reuses completed work.
+### Contract correction
+
+The first build already rejected negative counts. For the [correction exercise](docs/manual-pilot.md#6-run-the-manual-checks), the developer asked for a field description that distinguishes zero from an omitted value. The response format stayed the same.
+
+The coordinator added one task, ran the preview, and waited for approval of the text and the iteration. One library worker made the change. The coordinator refreshed both applications before verification. The library type check, build, and all 29 tests passed.
+
+The compiled module's SHA-256 digest changed. All four imports matched the new digest and passed the schema checks. Crossrepo closed only the new task. The approved selection excluded the application test suites. Browser acceptance stayed open.
+
+The coordinator generated a new session ID between preview and dispatch. The [ownership check](scripts/python/handoff.py#L185-L188) allowed both calls because no handoff existed. During pickup, check whether the receiving session reuses its claim ID on the next command.
 
 ### Central prerequisites before dispatch
 
