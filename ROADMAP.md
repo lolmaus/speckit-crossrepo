@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [stale install test](#stale-install-before-consumer-dispatch) blocked both assignments. After the repair, all four checks passed and Crossrepo returned both assignments. Next, have the coordinator record the results and finish the central verification task before authorizing the two workers.
+The [parallel consumer run](#parallel-consumer-run) passed all configured checks. Next, preview a second contract revision. The first build already rejects negative counts, so the planned correction would leave the build unchanged. Browser acceptance remains open.
 
 ## Milestones
 
@@ -67,7 +67,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Test the impact review, central task generation, and analysis on the prepared branches.
 - [x] Invoke `speckit-crossrepo-iterate` without arguments and inspect the first preview.
 - [x] Dispatch one library worker, verify its tasks, and pause before installation.
-- [ ] Test consumer dispatch, a contract correction, browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
+- [x] Run both consumer workers in parallel and reconcile the central checklist after verification.
+- [ ] Test a contract correction, browser validation, handoff, pickup, convergence, and the delivery hold. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -115,6 +116,16 @@ The [helper](scripts/python/iterate.py#L340-L345) exited with status 1 before it
 The coordinator linked the API to the local build and retried `start` with the original approval. All four consumers resolved the same compiled module and passed the schema checks. The helper prepared four API tasks and five frontend tasks in one wave. All nine matched the central checklist exactly.
 
 The developer requested a pause before launching workers. Both consumer checkouts stayed clean. The coordinator closed the installation task. The workflow recorded a successful check, but the central verification task and its project-specific note were still pending at the pause.
+
+### Parallel consumer run
+
+At the developer's request, the coordinator recorded the four installation results and closed the central verification task before dispatch. The developer then authorized both workers, verification, and automatic acceptance of the local report.
+
+The API and frontend workers ran in parallel. Crossrepo rechecked all four installs, then ran both sets of consumer checks concurrently. Both type checks, 15 backend unit tests, two API end-to-end tests, and the frontend smoke test passed. The helper closed exactly the nine assigned tasks. The gateway check, browser acceptance, second story, and final review stayed open. All four imports still resolved to the local build.
+
+The coordinator started a temporary API and PostGIS database. The original migrations failed in that environment. The coordinator adapted them locally and stopped both services after verification. A fresh session will need the test environment again. Both consumers passed, so recovery from a failed consumer verification remains untested in this pilot.
+
+For the [correction exercise](docs/manual-pilot.md#6-run-the-manual-checks), consider clarifying the generated API field description to distinguish zero from an omitted value. Keep the response format unchanged. Compare the rebuilt module with the previous build at all four import paths. Check that the coordinator reuses completed work.
 
 ### Central prerequisites before dispatch
 
