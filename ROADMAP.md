@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The manual pilot reached task analysis. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
+**R17 is in progress.** The first preview exposed a [verification order issue](#installation-checks-in-a-library-only-increment). The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
 
-Next, review the proposed corrections to installation ownership and gateway dependencies. Then preview the [first increment](docs/manual-pilot.md#6-run-the-manual-checks) with `speckit-crossrepo-iterate` before authorizing workers. The developer runs each step manually.
+Next, request a preview for the library change and its tests alone. Pause after library verification for the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
 
 ## Milestones
 
@@ -60,6 +60,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Reconcile the project instructions and save a clean baseline on local test remotes.
 - [x] Test readiness, an untracked file, an unpushed commit, a local branch collision, and successful preparation.
 - [x] Test the impact review, central task generation, and analysis on the prepared branches.
+- [x] Invoke `speckit-crossrepo-iterate` without arguments and inspect the first preview.
 - [ ] Test iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
 
 ### Pilot results so far
@@ -79,6 +80,16 @@ The preparation skill stopped separately for an untracked file, an unpushed comm
 The `after_plan` hook ran the Crossrepo impact review. The plan covered the contract, API, gateway, UI, and mocks. Spec Kit kept all 25 tasks in the central checklist. No member task files appeared. All seven checkouts kept their prepared branches, and the six member checkouts stayed clean.
 
 The standard `speckit-analyze` review caught two conflicts in the generated tasks. One task assigned local installation to the verification-only member. The dependency list also put the gateway check ahead of library work, although only end-to-end validation needs the gateway. Crossrepo registers no analysis hook. Worker dispatch remains untested in this pilot.
+
+The coordinator corrected both conflicts. With no arguments, `speckit-crossrepo-iterate` identified the prerequisites and saved the old frontend build. The local API was unavailable. The developer agreed to defer the old API response until browser validation. The coordinator kept that check open and stopped for approval after the preview.
+
+### Installation checks in a library-only increment
+
+**Open finding.** The preview selected the library as the sole worker and included `--check contract-check` for four consumers. All four still used the registry package. The plan schedules local installation after library verification.
+
+The [iteration helper](scripts/python/iterate.py#L352-L358) runs all selected checks when it verifies the last worker wave. Here the first wave is also the last. Following the plan would check the local installs before the coordinator creates them. The preview succeeded. No worker or installation check ran.
+
+- [ ] Verify the library separately. Confirm that the installation check blocks consumer dispatch when one consumer still uses the registry package.
 
 ### Workspace readiness during feature preparation
 
