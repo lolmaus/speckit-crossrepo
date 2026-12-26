@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The first library worker passed verification. The [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) remain open. Publication stays on hold.
+**R17 is in progress.** The first library worker passed verification while a [central prerequisite](#central-prerequisites-before-dispatch) remained open. The [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) remain open. Publication stays on hold.
 
-Next, review the open prerequisite and pending documentation approvals with the coordinator. Keep the existing installs until the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
+Next, check which parts of the prerequisite the coordinator verified before dispatch. Keep the existing installs until the [stale install test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
 
 ## Milestones
 
@@ -94,9 +94,19 @@ The developer requested a pause after library verification. The coordinator omit
 
 The upstream report showed `skipped` for dispatch because the external worker had already checked off both tasks. The workflow recorded a successful verification after external dispatch.
 
-The coordinator checked the branches and working trees but left the central prerequisite open. The worker flagged a project requirement for documentation approval. The coordinator omitted that request from its report.
+The worker flagged a project requirement for documentation approval. The coordinator omitted that request from its report. When the developer asked about pending approvals, the coordinator presented both documentation changes and waited for approval before editing the changelog.
 
 - [ ] Confirm that the installation check blocks consumer dispatch when one consumer still uses the registry package.
+
+### Central prerequisites before dispatch
+
+**Open finding.** The central checklist made a workspace check and a team review prerequisites for the library change. The coordinator checked the branches and working trees before dispatch. The developer approved the two library tasks and their checks. The prerequisite stayed open through implementation and verification.
+
+When the developer asked why the prerequisite was open, the coordinator marked it complete alongside the changelog task. It did not explain how it confirmed the full review before dispatch. The later checkbox alone cannot establish when that review happened.
+
+The [iteration skill](commands/speckit.crossrepo.iterate.md#choose-the-work) tells the coordinator to resolve earlier prerequisites first. The [helper](scripts/python/iterate.py#L167-L208) orders selected members by workspace dependencies. It does not interpret task dependencies written in the central checklist.
+
+- [ ] Check whether the coordinator can account for each prerequisite before dispatch. An independent check that only affects later acceptance must remain open without blocking library work.
 
 ### Workspace readiness during feature preparation
 
