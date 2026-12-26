@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The developer installed Crossrepo in fresh clones and verified workspace readiness. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
+**R17 is in progress.** The developer saved and verified a clean baseline on local test remotes. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
 
-Next, review the pilot's library delivery instructions with the developer. Keep local builds through convergence. Then review handoff and pickup before saving the pilot baseline. The developer runs each step manually.
+Next, the developer will invoke `speckit-crossrepo-check` in a fresh session in the central clone. Compare the report with the workspace before the [dirty checkout test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
 
 ## Milestones
 
@@ -57,7 +57,7 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Prepare the [manual test plan](docs/manual-pilot.md) and check the upgrade commands.
 - [x] Record the original versions and baseline checks. Upgrade the installed integrations and pinned Multirepo components.
 - [x] Install local Crossrepo and verify the central hooks and member worker registrations.
-- [ ] Reconcile the project instructions and save a clean baseline on local test remotes.
+- [x] Reconcile the project instructions and save a clean baseline on local test remotes.
 - [ ] Test branch preparation, iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
 
 ### Pilot results so far
@@ -66,11 +66,15 @@ The developer used upstream bootstrap to clone the members, then switched the me
 
 The readiness reports matched before and after Crossrepo installation. After the developer added `contract-check` to both consumers' dependencies, the report placed the check one wave before them. No workers ran. Formatting checks passed after the developer excluded managed workflows and formatted the affected member governance files.
 
+The developer committed the setup on separate branches and fast-forwarded the local test bases to respect the project's commit rules. The [baseline check](docs/manual-pilot.md#5-save-a-clean-pilot-baseline) reported `can_prepare: true`. All seven checkouts were clean and matched their local remotes. The library and its verification step shared one checkout.
+
+The pilot keeps team policies in the central instructions and removes duplicate workflow steps. Test whether the agent can find the installation and local linking commands in the project without extra hints. Leave general troubleshooting to the agent.
+
 ### Workspace readiness during feature preparation
 
-**Open finding.** The [Git helper](scripts/python/prepare.py) reports missing checkouts. The [preparation skill](commands/speckit.crossrepo.prepare.md) then stops. The pilot's central `AGENTS.md` currently supplies the missing bootstrap and readiness instructions.
+**Open finding.** The [Git helper](scripts/python/prepare.py) reports missing checkouts. The [preparation skill](commands/speckit.crossrepo.prepare.md) then stops. The developer removed the pilot's bootstrap and readiness instructions so the test can expose this gap.
 
-Keep `speckit-crossrepo-prepare` as the explicit entry point. It should handle [workspace readiness](docs/requirements.md#prepare-the-workspace) without requiring projects to repeat the procedure or adding a `before_specify` hook. Projects still supply their naming conventions, approval rules, and dependency installation commands.
+The developer starts a feature by invoking `speckit-crossrepo-prepare`. The skill should handle [workspace readiness](docs/requirements.md#prepare-the-workspace), agree on a branch name with the developer, and install dependencies. Use the project's naming conventions, approval rules, and installation commands. Avoid duplicating the procedure in project instructions or adding a `before_specify` hook.
 
 - [ ] Check the installation and run upstream `multirepo-check` before branch preparation. Inspect member statuses even when the workflow reports `completed`.
 - [ ] Report missing checkouts and offer `multirepo-bootstrap` under the project's approval rules. A check alone must never clone repositories or switch branches. Recheck readiness after bootstrap before allowing branch changes.
