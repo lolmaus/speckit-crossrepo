@@ -4,9 +4,9 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 ## Current work
 
-**R17 is in progress.** The developer saved and verified a clean baseline on local test remotes. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
+**R17 is in progress.** The readiness and branch preparation tests passed in a workspace with all members present. The [preparation gap](#workspace-readiness-during-feature-preparation) remains open. Publication stays on hold.
 
-Next, the developer will invoke `speckit-crossrepo-check` in a fresh session in the central clone. Compare the report with the workspace before the [dirty checkout test](docs/manual-pilot.md#6-run-the-manual-checks). The developer runs each step manually.
+Next, the developer will run `speckit-specify` in the prepared central checkout. Check that Spec Kit selects the new specification and keeps the existing feature branches. Review the [plan](docs/manual-pilot.md#6-run-the-manual-checks) before task generation. The developer runs each step manually.
 
 ## Milestones
 
@@ -58,7 +58,8 @@ Use `Planned`, `In progress`, `Blocked`, `Awaiting review`, `Done`, or `Deferred
 - [x] Record the original versions and baseline checks. Upgrade the installed integrations and pinned Multirepo components.
 - [x] Install local Crossrepo and verify the central hooks and member worker registrations.
 - [x] Reconcile the project instructions and save a clean baseline on local test remotes.
-- [ ] Test branch preparation, iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
+- [x] Test readiness, an untracked file, an unpushed commit, a local branch collision, and successful preparation.
+- [ ] Test planning, iteration, browser validation, pickup, and convergence. Review the results before returning to R16.
 
 ### Pilot results so far
 
@@ -68,7 +69,11 @@ The readiness reports matched before and after Crossrepo installation. After the
 
 The developer committed the setup on separate branches and fast-forwarded the local test bases to respect the project's commit rules. The [baseline check](docs/manual-pilot.md#5-save-a-clean-pilot-baseline) reported `can_prepare: true`. All seven checkouts were clean and matched their local remotes. The library and its verification step shared one checkout.
 
-The pilot keeps team policies in the central instructions and removes duplicate workflow steps. Test whether the agent can find the installation and local linking commands in the project without extra hints. Leave general troubleshooting to the agent.
+The pilot keeps team policies in the central instructions and removes duplicate workflow steps. Leave general troubleshooting to the agent.
+
+The fresh Codex session initially used the global Spec Kit 1.4.4 CLI. The developer asked the agent to activate the pilot environment in each shell. The repeated check with 1.5.1 reported the same seven ready members in four waves. No workers ran. Verify the CLI version again in the pickup session.
+
+The preparation skill stopped separately for an untracked file, an unpushed commit, and a local branch collision. It preserved the work and proposed a free branch name. After the developer accepted the name, all seven checkouts switched to the new branch at their saved revisions. The agent found the install command without coaching and ran `pnpm install --frozen-lockfile` once per checkout. All working trees stayed clean. The agent left pending package approvals untouched. Local library linking remains untested in this pilot.
 
 ### Workspace readiness during feature preparation
 
