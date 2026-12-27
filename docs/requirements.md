@@ -90,6 +90,10 @@ The feature is complete once all required member changes and the central artifac
 
 Provide handoff and pickup skills that work at any point in the feature lifecycle. A developer can switch agents after reaching a usage limit, move between computers, or transfer work to a colleague.
 
+Keep a shared, machine-readable journal for each feature in JSON or YAML. Add a structured entry for each handoff and pickup. Preserve earlier entries so another session can follow the history of the work and its ownership.
+
+Store recovery details in fields that an agent can read without parsing a Markdown note. At handoff and pickup, use the journal to summarize the work for the developer in chat.
+
 ### Handoff
 
 Handoff must preserve unpushed commits and unfinished changes, including new files that belong to the feature. The receiving session must be able to recover the work without access to the original conversation or computer.
@@ -113,7 +117,7 @@ After handoff, the original agent must stop work on the feature. Even the origin
 ### Pickup and ownership
 
 1. Resolve the feature from the central branch or pull request. Ask the developer if the match is ambiguous.
-2. Read the shared handoff record. Check whether another session has claimed the feature.
+2. Read the shared journal. Check whether another session has claimed the feature.
 3. Check local repositories for unrelated work. Fetch the remote branches and check for missing branches or unexpected divergence. Resolve discrepancies before restoring pending changes.
 4. Check out the intended revisions. Restore pending changes and local dependencies.
 5. Summarize where work stopped, what remains, and which actions need approval.

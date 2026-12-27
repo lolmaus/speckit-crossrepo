@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [contract correction](#contract-correction) reached all four consumer imports. [Browser acceptance](#browser-readiness) remains open. Next, test whether handoff and pickup preserve staged and unstaged changes, new feature files, and the outstanding checks.
+The [handoff preview](#handoff-preview) matched all seven checkouts. The transfer awaits developer approval. After approval, send the snapshots to the local test remotes and verify the sender's guard. Check the restored files and pending validation in a fresh session. Defer the [journal change](#handoff-and-pickup-journal) until after the pilot.
 
 ## Milestones
 
@@ -70,7 +70,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Run both consumer workers in parallel and reconcile the central checklist after verification.
 - [x] Return to the library for a correction and verify the revised build in both applications.
 - [x] Check browser readiness and confirm that the coordinator leaves unperformed checks open.
-- [ ] Test handoff and pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
+- [x] Compare the handoff preview with the staged, unstaged, and new files in all seven checkouts.
+- [ ] Transfer the snapshots and test pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -142,6 +143,18 @@ The coordinator generated a new session ID between preview and dispatch. The [ow
 The pilot lacked local API and gateway configuration. The test database was offline. The coordinator reported the missing setup and left the gateway and browser tasks open. It started no services.
 
 The [iteration skill](commands/speckit.crossrepo.iterate.md#validate-the-application) tracks manual acceptance in the central checklist. The [extension](extension.yml) registers no hook for a browser readiness request. Full browser acceptance remains unverified. Open tasks [block convergence](scripts/python/convergence.py#L34-L50). [R15](#second-interruption) exercised both convergence hooks successfully in a separate trial.
+
+### Handoff preview
+
+The developer staged one library file and left 13 tracked edits unstaged. The sandbox blocked the first attempt to write the Git index tree. The coordinator retried with write access. The preview included all 14 edits and 15 new central files. It excluded three generated governance files and three verification outputs.
+
+The note identified 17 completed tasks, nine open tasks, and the steps to restore local dependencies. The coordinator stopped for approval. All seven push destinations were local. No snapshot or handoff branch existed yet.
+
+### Handoff and pickup journal
+
+**For R18 review.** The developer clarified the [journal requirement](docs/requirements.md#handoff-and-pickup). The [helper](scripts/python/handoff.py) writes the current state to `handoff.json` and keeps previous states in Git history. The [handoff skill](commands/speckit.crossrepo.handoff.md) asks for a Markdown note. The helper stores the note as a single string in `data.note`.
+
+After the pilot, use structured JSON or YAML entries for successive handoffs and pickups. Generate the developer's chat summary from those entries. Test that a fresh session can recover the outstanding checks and ownership history without parsing prose.
 
 ### Central prerequisites before dispatch
 
