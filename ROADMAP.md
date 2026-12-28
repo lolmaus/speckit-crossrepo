@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [handoff](#handoff-transfer) is available on the local test remotes. Next, ask the sending session to preview another iteration. Verify that the ownership guard stops it before pickup. Then check the restored files and pending validation in a fresh session. Defer the [journal change](#handoff-and-pickup-journal) until after the pilot.
+The [ownership guard](#handoff-transfer) stopped the sender. The handoff remains available. Next, clone the local central remote and bootstrap the members. Test pickup in a fresh session and compare the restored files with the snapshots. Defer the [journal change](#handoff-and-pickup-journal) until after the pilot.
 
 ## Milestones
 
@@ -72,7 +72,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Check browser readiness and confirm that the coordinator leaves unperformed checks open.
 - [x] Compare the handoff preview with the staged, unstaged, and new files in all seven checkouts.
 - [x] Verify the remote snapshots against the approved preview and the sender's files.
-- [ ] Test the sender's guard and pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
+- [x] Confirm that the ownership guard stops the sender before another iteration preview.
+- [ ] Test pickup with pending validation and a competing claim. Check that open tasks block convergence and delivery. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -156,6 +157,8 @@ The note identified 17 completed tasks, nine open tasks, and the steps to restor
 After approval, the coordinator checked the push destinations and sent the snapshots to all seven local remotes. The central record reported `available`. I recomputed the handoff ID and approval value from the remote trees, record, and destinations. Both matched.
 
 The staged snapshot preserved the single staged edit. The working tree snapshots also preserved all 13 unstaged edits and 15 selected new files. I compared the contents with the sender's index and working files. The sender's branches and all remote base branches stayed at their original commits. No remote gained a delivery branch.
+
+The developer requested another iteration preview in the sending session without mentioning the handoff. The coordinator reused the sender's session ID. `handoff.py guard` reported that pickup was required. The coordinator stopped before the preview. All 29 files still matched the snapshots, and the handoff remained unclaimed.
 
 ### Handoff and pickup journal
 
