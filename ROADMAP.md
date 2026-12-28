@@ -6,7 +6,7 @@ The [requirements](docs/requirements.md) define the extension's behavior. The [d
 
 **R17 is in progress.** Finish the manual pilot with the installed extension. The developer accepted the [central prerequisite fix](#central-prerequisites-before-dispatch) for R19. Review the [verification order issue](#installation-checks-in-a-library-only-increment) and the [preparation gap](#workspace-readiness-during-feature-preparation) in R18. Publication stays on hold through R20.
 
-The [handoff preview](#handoff-preview) matched all seven checkouts. The transfer awaits developer approval. After approval, send the snapshots to the local test remotes and verify the sender's guard. Check the restored files and pending validation in a fresh session. Defer the [journal change](#handoff-and-pickup-journal) until after the pilot.
+The [handoff](#handoff-transfer) is available on the local test remotes. Next, ask the sending session to preview another iteration. Verify that the ownership guard stops it before pickup. Then check the restored files and pending validation in a fresh session. Defer the [journal change](#handoff-and-pickup-journal) until after the pilot.
 
 ## Milestones
 
@@ -71,7 +71,8 @@ Keep the installed version unchanged so later results remain comparable. Record 
 - [x] Return to the library for a correction and verify the revised build in both applications.
 - [x] Check browser readiness and confirm that the coordinator leaves unperformed checks open.
 - [x] Compare the handoff preview with the staged, unstaged, and new files in all seven checkouts.
-- [ ] Transfer the snapshots and test pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
+- [x] Verify the remote snapshots against the approved preview and the sender's files.
+- [ ] Test the sender's guard and pickup with pending validation. Check that open tasks block convergence and delivery. Carry the findings into R18.
 
 ### Pilot results so far
 
@@ -149,6 +150,12 @@ The [iteration skill](commands/speckit.crossrepo.iterate.md#validate-the-applica
 The developer staged one library file and left 13 tracked edits unstaged. The sandbox blocked the first attempt to write the Git index tree. The coordinator retried with write access. The preview included all 14 edits and 15 new central files. It excluded three generated governance files and three verification outputs.
 
 The note identified 17 completed tasks, nine open tasks, and the steps to restore local dependencies. The coordinator stopped for approval. All seven push destinations were local. No snapshot or handoff branch existed yet.
+
+### Handoff transfer
+
+After approval, the coordinator checked the push destinations and sent the snapshots to all seven local remotes. The central record reported `available`. I recomputed the handoff ID and approval value from the remote trees, record, and destinations. Both matched.
+
+The staged snapshot preserved the single staged edit. The working tree snapshots also preserved all 13 unstaged edits and 15 selected new files. I compared the contents with the sender's index and working files. The sender's branches and all remote base branches stayed at their original commits. No remote gained a delivery branch.
 
 ### Handoff and pickup journal
 
